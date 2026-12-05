@@ -1,4 +1,4 @@
-// Grammar engine: 8 glyphs, 14 deterministic language specs, brute-force verifiable.
+// Grammar engine: 8 glyphs, 24 deterministic language specs, brute-force verifiable.
 
 export type Noun = 'dog' | 'cat' | 'bird' | 'fish';
 export type Verb = 'run' | 'sleep' | 'eat';
@@ -112,7 +112,7 @@ export const buildFormatter =
     return [...firstBlock, ...secondBlock, 'not'];
   };
 
-const ALL_MEANINGS: Meaning[] = NOUNS.flatMap((noun) =>
+export const ALL_MEANINGS: Meaning[] = NOUNS.flatMap((noun) =>
   VERBS.flatMap((verb) =>
     [false, true].flatMap((plural) =>
       [false, true].map((negated) => ({ noun, plural, verb, negated }))
@@ -339,6 +339,126 @@ const SPEC_SEEDS: SpecSeed[] = [
       { noun: 'dog', plural: false, verb: 'sleep', negated: true },
     ],
     target: { noun: 'fish', plural: true, verb: 'run', negated: true },
+  },
+  {
+    id: 'amber',
+    name: 'Amber Language',
+    tagline: 'Ink the color of fireflies',
+    grammar: { order: 'SV', pluralRule: 'repeat-noun', negRule: 'medial' },
+    examples: [
+      { noun: 'dog', plural: false, verb: 'run', negated: false },
+      { noun: 'dog', plural: true, verb: 'sleep', negated: false },
+      { noun: 'cat', plural: false, verb: 'eat', negated: true },
+    ],
+    target: { noun: 'cat', plural: true, verb: 'run', negated: true },
+  },
+  {
+    id: 'glacier',
+    name: 'Glacier Language',
+    tagline: 'Slow ice, careful words',
+    grammar: { order: 'SV', pluralRule: 'repeat-verb', negRule: 'suffix' },
+    examples: [
+      { noun: 'cat', plural: false, verb: 'sleep', negated: false },
+      { noun: 'cat', plural: true, verb: 'eat', negated: false },
+      { noun: 'bird', plural: false, verb: 'run', negated: true },
+    ],
+    target: { noun: 'dog', plural: true, verb: 'sleep', negated: true },
+  },
+  {
+    id: 'harbor',
+    name: 'Harbor Language',
+    tagline: 'Messages from the frozen docks',
+    grammar: { order: 'SV', pluralRule: 'repeat-both', negRule: 'suffix' },
+    examples: [
+      { noun: 'bird', plural: false, verb: 'eat', negated: false },
+      { noun: 'bird', plural: true, verb: 'run', negated: false },
+      { noun: 'fish', plural: false, verb: 'sleep', negated: true },
+    ],
+    target: { noun: 'dog', plural: true, verb: 'run', negated: true },
+  },
+  {
+    id: 'lantern',
+    name: 'Lantern Language',
+    tagline: 'Read it by lamplight',
+    grammar: { order: 'SV', pluralRule: 'echo-core', negRule: 'prefix' },
+    examples: [
+      { noun: 'fish', plural: false, verb: 'run', negated: false },
+      { noun: 'fish', plural: true, verb: 'sleep', negated: false },
+      { noun: 'dog', plural: false, verb: 'eat', negated: true },
+    ],
+    target: { noun: 'dog', plural: true, verb: 'run', negated: true },
+  },
+  {
+    id: 'meadow',
+    name: 'Meadow Language',
+    tagline: 'Whispers under the snow',
+    grammar: { order: 'SV', pluralRule: 'echo-core', negRule: 'medial' },
+    examples: [
+      { noun: 'dog', plural: false, verb: 'sleep', negated: false },
+      { noun: 'dog', plural: true, verb: 'eat', negated: false },
+      { noun: 'cat', plural: false, verb: 'run', negated: true },
+    ],
+    target: { noun: 'cat', plural: true, verb: 'sleep', negated: true },
+  },
+  {
+    id: 'tundra',
+    name: 'Tundra Language',
+    tagline: 'Wide white silence',
+    grammar: { order: 'VS', pluralRule: 'repeat-noun', negRule: 'prefix' },
+    examples: [
+      { noun: 'cat', plural: false, verb: 'eat', negated: false },
+      { noun: 'cat', plural: true, verb: 'run', negated: false },
+      { noun: 'bird', plural: false, verb: 'sleep', negated: true },
+    ],
+    target: { noun: 'dog', plural: true, verb: 'run', negated: true },
+  },
+  {
+    id: 'zephyr',
+    name: 'Zephyr Language',
+    tagline: 'Words carried on the wind',
+    grammar: { order: 'VS', pluralRule: 'repeat-verb', negRule: 'medial' },
+    examples: [
+      { noun: 'bird', plural: false, verb: 'run', negated: false },
+      { noun: 'bird', plural: true, verb: 'sleep', negated: false },
+      { noun: 'fish', plural: false, verb: 'eat', negated: true },
+    ],
+    target: { noun: 'dog', plural: true, verb: 'run', negated: true },
+  },
+  {
+    id: 'comet',
+    name: 'Comet Language',
+    tagline: 'A tail of strange symbols',
+    grammar: { order: 'VS', pluralRule: 'repeat-both', negRule: 'prefix' },
+    examples: [
+      { noun: 'fish', plural: false, verb: 'sleep', negated: false },
+      { noun: 'fish', plural: true, verb: 'eat', negated: false },
+      { noun: 'dog', plural: false, verb: 'run', negated: true },
+    ],
+    target: { noun: 'dog', plural: true, verb: 'sleep', negated: true },
+  },
+  {
+    id: 'coral',
+    name: 'Coral Language',
+    tagline: 'Winter reef, warm runes',
+    grammar: { order: 'VS', pluralRule: 'echo-core', negRule: 'medial' },
+    examples: [
+      { noun: 'dog', plural: false, verb: 'eat', negated: false },
+      { noun: 'dog', plural: true, verb: 'run', negated: false },
+      { noun: 'cat', plural: false, verb: 'sleep', negated: true },
+    ],
+    target: { noun: 'cat', plural: true, verb: 'run', negated: true },
+  },
+  {
+    id: 'solstice',
+    name: 'Solstice Language',
+    tagline: 'The longest night, decoded',
+    grammar: { order: 'VS', pluralRule: 'echo-core', negRule: 'suffix' },
+    examples: [
+      { noun: 'cat', plural: false, verb: 'run', negated: false },
+      { noun: 'cat', plural: true, verb: 'sleep', negated: false },
+      { noun: 'bird', plural: false, verb: 'eat', negated: true },
+    ],
+    target: { noun: 'dog', plural: true, verb: 'run', negated: true },
   },
 ];
 

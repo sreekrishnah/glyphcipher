@@ -35,7 +35,13 @@ const ALL_CANDIDATE_GRAMMARS: GrammarConfig[] = ORDERS.flatMap((order) =>
 test('vocabulary has exactly 8 glyphs and 48 valid sentences per spec', () => {
   assert.equal(ALL_GLYPHS.length, 8);
   assert.equal(totalValidSentences(), 48);
-  assert.ok(SPECS.length >= 12 && SPECS.length <= 14);
+  assert.equal(SPECS.length, 24);
+  assert.equal(new Set(SPECS.map((s) => s.id)).size, 24, 'unique ids');
+  assert.equal(
+    new Set(SPECS.map((s) => JSON.stringify(s.grammar))).size,
+    24,
+    'every language has its own grammar'
+  );
 });
 
 test('every spec parses all its examples and its target', () => {

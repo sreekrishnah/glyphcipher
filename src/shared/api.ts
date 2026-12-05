@@ -1,5 +1,8 @@
 import type { Glyph, Meaning } from './glyphs';
 
+export type FlairRequest = { on: boolean };
+export type FlairResponse = { on: boolean; applied: boolean };
+
 export type ApiError = { status: 'error'; message: string };
 
 // Revealed only once the player has solved the puzzle.
@@ -17,6 +20,7 @@ export type SolvedInfo = {
 export type TimesEntry = {
   rank: number;
   username: string;
+  avatarUrl: string | null;
   seconds: number;
   wrong: number;
   hints: number;
@@ -52,12 +56,46 @@ export type SummaryRiddle = {
   solveRate: number | null;
 };
 
+// Cipher Run: an endless ladder. Level, title and combo keep climbing; nothing ever "completes".
+export type RunState = {
+  rounds: number;
+  solved: number;
+  combo: number;
+  best: number;
+  level: number;
+  title: string;
+  intoLevel: number; // correct rounds so far in this level
+  levelSize: number;
+};
+// The server issues each round and judges the answer, so the client never reports "correct".
+// The answer key (the write-it meaning, the broken option) stays on the server until the round is judged.
+export type RunTask = {
+  round: number;
+  kind: 'write' | 'spot';
+  text: string | null; // write: the English sentence to put into glyphs
+  options: Glyph[][] | null; // spot: four sentences, one breaks the rules
+  seconds: number; // time limit, started by the server when the task is first served
+};
+export type RunResponse = RunState & { task: RunTask };
+export type RunAnswerRequest = {
+  round: number;
+  glyphs?: Glyph[]; // write
+  pick?: number; // spot: option index, -1 when the clock ran out
+};
+export type RunAnswerResponse = RunState & {
+  correct: boolean;
+  leveledUp: boolean;
+  reveal: { answer: Glyph[] | null; brokenIndex: number | null };
+};
+
 export type SummaryResponse = {
   streak: number;
-  solvedCount: number;
-  total: number;
+  avatarUrl: string | null;
+  flair: boolean; // the player opted in to wearing their streak as flair here
+  solvedCount: number; // all-time decodes: the count has no ceiling
   totalSeconds: number;
-  days: SummaryDay[];
+  run: RunState;
+  days: SummaryDay[]; // the latest 24 puzzles, moving forward every day
   riddles: {
     published: number;
     solvesOnMine: number;
@@ -132,6 +170,8 @@ export type RiddleCard = {
   attempts: number;
   solves: number;
   solveRate: number | null;
+  likes: number;
+  likedByMe: boolean;
   userAttempted: boolean;
   userSolved: boolean | null;
   correctChoice: string | null; // only populated after user has attempted or if author
@@ -152,6 +192,9 @@ export type ScribeAttemptResponse = {
   riddle: RiddleCard;
   correct: boolean;
 };
+
+export type ScribeLikeRequest = { riddleId: string };
+export type ScribeLikeResponse = { likes: number; likedByMe: boolean };
 
 export type ScribeReportRequest = { riddleId: string };
 export type ScribeReportResponse = {
