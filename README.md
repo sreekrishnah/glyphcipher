@@ -4,15 +4,27 @@
 
 A daily language-decoding puzzle for Reddit, built on Devvit Web for the _Game of the Day 2026_ hackathon.
 
-![Glyph Cipher in a Reddit post](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/reddit-home.webp)
+![Home: today's language, players solved, streak](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/home.webp)
 
 ## Screenshots
 
-![Home](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/home-sm.jpg) ![Decoded result](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/result-sm.jpg) ![Cipher Run](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/run-sm.jpg)
+All captured from the live app inside a Reddit post.
 
-![Language Atlas](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/atlas-sm.jpg) ![Fastest times](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/fastest-sm.jpg) ![My Summary with streak flair switch](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/summary-sm.jpg)
+**Decoded** – the grammar rules you discovered, your time and streak.
 
-_The first image is the real post on Reddit. The others are rendered from the same client against sample data, so names and times are illustrative._
+![Decoded result](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/decoded.png)
+
+**Share** – a spoiler-free result card, or post it as a comment on the daily thread.
+
+![Share sheet](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/share.png)
+
+**Cipher Run** – the endless ladder, one language per round.
+
+![Cipher Run](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/run.webp)
+
+**Community riddles** – decode what other players wrote, heart your favourites.
+
+![Community riddle](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/riddles.png)
 
 Each day's post carries a new carved-stone language. Three examples show how it writes a sentence; you work out its grammar (word order, plural, negation) and decode a fourth row. Fastest, cleanest decode wins the day.
 
