@@ -1,0 +1,446 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/nunito/wght.css';
+
+@theme {
+  --font-sans: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+  --font-serif: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+    background-color: #0b1228;
+    color: #e8f0ff;
+    font-family: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+  }
+}
+
+/* ---- Frame: fills the whole post; <Stage/> centres a scaled design column inside ---- */
+.frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid rgba(232, 240, 255, 0.92);
+  box-shadow:
+    inset 0 0 0 1px rgba(15, 30, 66, 0.9),
+    0 0 18px rgba(80, 110, 200, 0.28);
+  background:
+    url('/bg.webp') center bottom / cover no-repeat,
+    linear-gradient(180deg, #0b1228 0%, #0f1e42 55%, #1a2d60 100%);
+}
+
+.tabbar {
+  z-index: 20;
+  background: rgba(11, 18, 40, 0.55);
+  border: 1px solid rgba(160, 182, 235, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(4px);
+}
+
+.gold {
+  background: linear-gradient(180deg, #ffe596 0%, #fbc653 48%, #ee9d22 100%);
+  border: 1px solid #ffeeb0;
+  color: #24160a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -3px 5px rgba(160, 90, 10, 0.35),
+    0 3px 0 #b8741a,
+    0 6px 16px rgba(240, 160, 30, 0.38);
+}
+.gold:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 1px 0 #b8741a;
+}
+.gold:disabled {
+  opacity: 0.5;
+}
+
+.dark-btn {
+  background: linear-gradient(
+    180deg,
+    rgba(34, 48, 92, 0.85),
+    rgba(15, 26, 58, 0.9)
+  );
+  border: 1px solid rgba(180, 198, 240, 0.5);
+  color: #eef3ff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 3px 8px rgba(3, 8, 24, 0.5);
+}
+.dark-btn:active {
+  transform: translateY(1px);
+}
+
+.panel {
+  background: linear-gradient(
+    180deg,
+    rgba(20, 34, 76, 0.86),
+    rgba(11, 21, 52, 0.9)
+  );
+  border: 1px solid rgba(170, 190, 238, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 4px 12px rgba(3, 8, 24, 0.35);
+}
+.panel-gold {
+  background: linear-gradient(90deg, #ffe08c 0%, #f6bd55 55%, #e8a437 100%);
+  border: 1px solid #ffeeb0;
+  color: #24160a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 0 18px rgba(255, 190, 70, 0.45);
+}
+
+/* Parchment with a snow lip along the top edge */
+.parch {
+  position: relative;
+  background:
+    radial-gradient(
+      ellipse at 20% 0%,
+      rgba(255, 245, 215, 0.7),
+      transparent 55%
+    ),
+    linear-gradient(180deg, #f1dbaa 0%, #e6c58a 60%, #d9b073 100%);
+  border: 1.5px solid #b98a45;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 238, 190, 0.55),
+    inset 0 -8px 14px rgba(150, 95, 30, 0.28),
+    0 6px 14px rgba(3, 8, 24, 0.5);
+  color: #2a1b0c;
+}
+.parch::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: -9px;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='14'%3E%3Cpath d='M0 14V9Q8 1 19 7Q29 -1 42 7Q52 2 64 9V14Z' fill='%23eef3ff'/%3E%3C/svg%3E")
+    repeat-x left top / 64px 14px;
+  filter: drop-shadow(0 1px 0 rgba(120, 140, 200, 0.5));
+  pointer-events: none;
+}
+.parch-plain::before {
+  display: none;
+}
+
+.ribbon {
+  background: linear-gradient(180deg, #f0d49a 0%, #dcae67 100%);
+  border: 1.5px solid #b98a45;
+  color: #2a1b0c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 210, 0.8),
+    0 3px 6px rgba(3, 8, 24, 0.45);
+  position: relative;
+}
+.ribbon::before,
+.ribbon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  background: #b98a45;
+  transform: translateY(-50%) rotate(45deg);
+}
+.ribbon::before {
+  left: -4px;
+}
+.ribbon::after {
+  right: -4px;
+}
+
+/* Gold banner with folded tails ("Decoded!") */
+.banner {
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(180deg, #ffe08c 0%, #f6b84c 55%, #e79b27 100%);
+  border-top: 1px solid #fff0b8;
+  color: #24160a;
+  text-shadow: 0 1px 0 rgba(255, 240, 190, 0.6);
+  box-shadow: 0 5px 10px rgba(3, 8, 24, 0.45);
+}
+.banner::before,
+.banner::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 7px;
+  width: 38px;
+  height: 100%;
+  background: linear-gradient(180deg, #e8a232, #c97f1a);
+}
+.banner::before {
+  left: -26px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 14px 50%);
+}
+.banner::after {
+  right: -26px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%);
+}
+
+/* One snow-capped stone per glyph */
+.tile {
+  position: relative;
+  isolation: isolate;
+  background: url('/glyphs/stone.webp') center / 100% 100% no-repeat;
+}
+.tile img {
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.tile-hl {
+  animation: tile-pulse 2.2s ease-in-out infinite;
+}
+@keyframes tile-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 4px rgba(255, 190, 70, 0.5));
+  }
+  50% {
+    filter: drop-shadow(0 0 12px rgba(255, 200, 90, 1));
+  }
+}
+
+.title-cream {
+  color: #f8e8c6;
+  text-shadow:
+    0 2px 0 rgba(90, 55, 15, 0.55),
+    0 0 14px rgba(255, 210, 120, 0.25);
+}
+
+.rays {
+  pointer-events: none;
+  /* 8 beams fanned over the upper 180 degrees, static */
+  background: conic-gradient(
+    from -90deg at 50% 50%,
+    transparent 0deg 8.5deg,
+    rgba(255, 190, 70, 0.42) 8.5deg 14deg,
+    transparent 14deg 31deg,
+    rgba(255, 190, 70, 0.42) 31deg 36.5deg,
+    transparent 36.5deg 53.5deg,
+    rgba(255, 190, 70, 0.42) 53.5deg 59deg,
+    transparent 59deg 76deg,
+    rgba(255, 190, 70, 0.42) 76deg 81.5deg,
+    transparent 81.5deg 98.5deg,
+    rgba(255, 190, 70, 0.42) 98.5deg 104deg,
+    transparent 104deg 121deg,
+    rgba(255, 190, 70, 0.42) 121deg 126.5deg,
+    transparent 126.5deg 143.5deg,
+    rgba(255, 190, 70, 0.42) 143.5deg 149deg,
+    transparent 149deg 166deg,
+    rgba(255, 190, 70, 0.42) 166deg 171.5deg,
+    transparent 171.5deg 360deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 18%, transparent 68%);
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+}
+.twinkle {
+  pointer-events: none;
+  animation: twinkle 2.6s ease-in-out infinite;
+}
+
+/* ---- Motion ---- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) rotate(-8deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.1) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes drop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-26px) scale(1.25);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(2px) scale(0.98);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.screen-in {
+  animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.rise {
+  animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.pop {
+  animation: pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.drop-in {
+  animation: drop-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.shake {
+  animation: shake 0.45s ease-in-out;
+}
+.float {
+  animation: float 3.2s ease-in-out infinite;
+}
+.blink {
+  animation: blink 1.6s ease-in-out infinite;
+}
+.shimmer-text {
+  background: linear-gradient(
+      100deg,
+      #f8e8c6 30%,
+      #ffffff 48%,
+      #ffd37a 52%,
+      #f8e8c6 70%
+    )
+    200% 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 3.2s linear infinite;
+}
+button {
+  transition:
+    transform 0.12s ease,
+    filter 0.15s ease,
+    opacity 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Snow-topped parchment plank (9-slice of the supplied art) */
+.plank {
+  position: relative;
+  border-style: solid;
+  border-width: 20px 12px 12px 12px;
+  border-image: url('/ui/plank.webp') 49 31 30 31 fill / 20px 12px 12px 12px
+    stretch;
+  color: #2a1b0c;
+}
+
+/* Ambient snow + sparkles */
+@keyframes fall {
+  0% {
+    transform: translate3d(0, -24px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(var(--dx), 110vh, 0) rotate(200deg);
+    opacity: 0;
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.1;
+    transform: scale(0.55);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.flake {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  animation: fall var(--dur) linear var(--del) infinite;
+}
+.sparkle {
+  position: absolute;
+  pointer-events: none;
+  animation: twinkle var(--dur) ease-in-out var(--del) infinite;
+}
