@@ -1,3 +1,4 @@
+import { Check, ChevronRight, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type {
   RunAnswerRequest,
@@ -258,7 +259,7 @@ const Round = ({
               aria-label="Clear glyphs"
               className="hit dark-btn flex h-[32px] shrink-0 items-center gap-[5px] rounded-[10px] px-[10px] text-[13px] font-bold text-[#f6d98f] disabled:opacity-40"
             >
-              <Ico name="trash" size={18} />
+              <Trash2 size={15} />
               Clear
             </button>
           </div>
@@ -316,7 +317,7 @@ const Round = ({
             </span>
             {phase === 'lost' ? (
               <span className="flex shrink-0 items-center gap-[4px] text-[13px] font-extrabold">
-                Next <Ico name="next" size={18} />
+                Next <ChevronRight size={16} strokeWidth={3} />
               </span>
             ) : (
               <UiImg
@@ -364,7 +365,7 @@ const Round = ({
           <GoldButton
             onClick={() => void submit({ glyphs: draft }, 'Not quite')}
             disabled={draft.length === 0 || phase !== 'play'}
-            icon={<Ico name="check" size={24} />}
+            icon={<Check size={24} strokeWidth={3.2} />}
             className="h-[42px] w-full text-[20px]"
           >
             {phase === 'sending' ? 'Checking…' : 'Check Answer'}

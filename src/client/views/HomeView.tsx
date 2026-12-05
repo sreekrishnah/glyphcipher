@@ -1,3 +1,14 @@
+import {
+  BookOpen,
+  ChartNoAxesColumn,
+  ChevronRight,
+  CircleHelp,
+  Crown,
+  Feather,
+  Play as PlayIcon,
+  Timer,
+  User,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { DailyResponse } from '../../shared/api';
 import { useFit } from '../stage';
@@ -18,7 +29,7 @@ const CircleBtn = ({
     type="button"
     onClick={onClick}
     aria-label={label}
-    className={`tabbar absolute top-[10px] z-10 flex h-[44px] w-[44px] items-center justify-center rounded-full text-[#dbe6ff] active:scale-95 ${className}`}
+    className={`absolute top-[8px] z-10 flex h-[48px] w-[48px] items-center justify-center active:scale-95 ${className}`}
   >
     {children}
   </button>
@@ -36,7 +47,7 @@ const Tile = ({
   <button
     type="button"
     onClick={onClick}
-    className="panel flex h-[50px] flex-col items-center justify-center gap-[2px] rounded-[14px] text-[12.5px] font-bold text-[#eef3ff] transition-transform active:scale-95"
+    className="flex h-[62px] flex-col items-center justify-center gap-[1px] text-[12.5px] font-bold text-[#eef3ff] transition-transform active:scale-95"
   >
     <span className="text-[#f6d98f]">{children}</span>
     {label}
@@ -74,10 +85,10 @@ export const HomeView = ({
       className={`absolute inset-0 flex flex-col pt-[2px] pb-[34px] px-(--side)`}
     >
       <CircleBtn label="My summary" onClick={onSummary} className="left-[12px]">
-        <Ico name="user" size={26} />
+        <User size={18} strokeWidth={2} />
       </CircleBtn>
       <CircleBtn label="How to play" onClick={onHelp} className="right-[12px]">
-        <Ico name="help" size={26} />
+        <CircleHelp size={19} strokeWidth={2} />
       </CircleBtn>
 
       <UiImg
@@ -123,7 +134,7 @@ export const HomeView = ({
           className="block w-full text-left transition-transform active:scale-[0.97]"
         >
           <Stat
-            icon={<Ico name="people" size={32} />}
+            icon={<Ico name="people" size={40} />}
             className="h-[46px] w-full !justify-start !gap-[10px] px-[14px]"
           >
             <span className="flex flex-col leading-[1.05]">
@@ -143,7 +154,7 @@ export const HomeView = ({
           className="block w-full text-left transition-transform active:scale-[0.97]"
         >
           <Stat
-            icon={<Ico name="fire" size={32} />}
+            icon={<Ico name="fire" size={40} />}
             className="h-[46px] w-full !justify-start !gap-[10px] px-[14px]"
           >
             <span className="flex flex-col leading-[1.05]">
@@ -162,7 +173,7 @@ export const HomeView = ({
       >
         <GoldButton
           onClick={onPlay}
-          icon={<Ico name="play" size={24} />}
+          icon={<PlayIcon size={22} className="fill-[#24160a]" />}
           className="h-[46px] w-full text-[20px]"
         >
           {daily.solved ? 'Review Today’s Puzzle' : 'Play Today’s Puzzle'}
@@ -174,16 +185,16 @@ export const HomeView = ({
         style={{ animationDelay: '300ms' }}
       >
         <Tile label="Atlas" onClick={onAtlas}>
-          <Ico name="grid" size={24} />
+          <BookOpen size={21} strokeWidth={1.8} />
         </Tile>
         <Tile label="Fastest" onClick={onTimes}>
-          <Ico name="timer" size={24} />
+          <Timer size={21} strokeWidth={1.8} />
         </Tile>
         <Tile label="Scribes" onClick={onTop}>
-          <Ico name="crown" size={24} />
+          <Crown size={21} strokeWidth={1.8} />
         </Tile>
         <Tile label="Summary" onClick={onSummary}>
-          <Ico name="bars" size={24} />
+          <ChartNoAxesColumn size={21} strokeWidth={2} />
         </Tile>
       </div>
 
@@ -195,7 +206,7 @@ export const HomeView = ({
         className="hit rise panel flex h-[36px] items-center gap-[12px] rounded-[16px] px-[14px] text-left transition-transform active:scale-[0.98]"
         style={{ animationDelay: '340ms' }}
       >
-        <Ico name="feather" size={28} />
+        <Feather size={19} strokeWidth={1.8} className="text-[#f6d98f]" />
         <span className="flex-1 text-[15px] font-bold whitespace-nowrap">
           Write a riddle
         </span>
@@ -204,7 +215,7 @@ export const HomeView = ({
         >
           Players’ Pick
         </span>
-        <Ico name="next" size={20} />
+        <ChevronRight size={18} className="shrink-0" />
       </button>
 
       <button

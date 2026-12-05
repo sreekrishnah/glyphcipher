@@ -1,3 +1,11 @@
+import {
+  ChevronLeft,
+  ChevronRight,
+  Crown,
+  Flag,
+  Heart,
+  Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 import type { RiddleCard } from '../../shared/api';
 import { GlyphRow } from '../glyph';
@@ -328,15 +336,7 @@ export const RiddlesView = ({
               : 'dark-btn text-[#eef3ff]'
           }`}
         >
-          <Ico
-            name="heart"
-            size={22}
-            className={
-              card.likedByMe
-                ? 'brightness-125 drop-shadow-[0_0_6px_rgba(255,122,144,0.9)]'
-                : ''
-            }
-          />
+          <Heart size={17} className={card.likedByMe ? 'fill-current' : ''} />
           <span>{card.likes}</span>
         </button>
       </div>
@@ -344,7 +344,7 @@ export const RiddlesView = ({
       <div className="mt-auto flex items-center justify-between">
         <DarkButton
           onClick={() => go(-1)}
-          icon={<Ico name="prev" size={18} />}
+          icon={<ChevronLeft size={16} />}
           className="hit h-[38px] w-[88px] text-[14.5px]"
         >
           Prev
@@ -356,7 +356,7 @@ export const RiddlesView = ({
             aria-label="Top Scribes"
             className="hit flex items-center justify-center"
           >
-            <Ico name="crown" size={22} />
+            <Crown size={17} />
           </button>
           <span className="text-[15px] font-extrabold tabular-nums">
             {activeIdx + 1} / {riddles.length}
@@ -368,17 +368,13 @@ export const RiddlesView = ({
             aria-label={card.isMine ? 'Delete riddle' : 'Report riddle'}
             className="hit flex items-center justify-center"
           >
-            {card.isMine ? (
-              <Ico name="trash" size={20} />
-            ) : (
-              <Ico name="flag" size={20} />
-            )}
+            {card.isMine ? <Trash2 size={16} /> : <Flag size={16} />}
           </button>
         </div>
         <DarkButton
           onClick={() => go(1)}
           className="hit h-[38px] w-[88px] flex-row-reverse text-[14.5px]"
-          icon={<Ico name="next" size={18} />}
+          icon={<ChevronRight size={16} />}
         >
           Next
         </DarkButton>

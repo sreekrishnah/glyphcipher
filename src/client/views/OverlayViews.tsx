@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import type { AtlasEntry, ScribeLeaderboardEntry } from '../../shared/api';
 import { DarkButton, GoldButton, Heading, Ico, UiImg } from '../ui';
@@ -14,7 +15,7 @@ const Pager = ({
   <div className="mt-auto flex items-center justify-between">
     <DarkButton
       onClick={() => setPage((page - 1 + pages) % pages)}
-      icon={<Ico name="prev" size={18} />}
+      icon={<ChevronLeft size={16} />}
       className="hit h-[36px] w-[84px] text-[14px]"
     >
       Prev
@@ -29,7 +30,7 @@ const Pager = ({
     </div>
     <DarkButton
       onClick={() => setPage((page + 1) % pages)}
-      icon={<Ico name="next" size={18} />}
+      icon={<ChevronRight size={16} />}
       className="hit h-[36px] w-[84px] flex-row-reverse text-[14px]"
     >
       Next
@@ -138,7 +139,7 @@ export const AtlasView = ({
                 <span
                   className={`flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full ${active ? 'bg-[#2a1b0c]' : 'bg-[#2e4483]'}`}
                 >
-                  <Ico name="play" size={20} />
+                  <Play size={14} className="fill-current" />
                 </span>
               )}
             </button>

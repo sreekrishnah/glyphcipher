@@ -1,3 +1,10 @@
+import {
+  Check,
+  ChevronRight,
+  Infinity as InfinityIcon,
+  Lightbulb,
+  Share2,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NOUNS, VERBS, type Glyph, type Meaning } from '../../shared/glyphs';
 import type {
@@ -73,7 +80,7 @@ const ResultCard = ({
           <div className="relative">
             <GoldButton
               onClick={() => setSharing(true)}
-              icon={<Ico name="share" size={20} />}
+              icon={<Share2 size={14} />}
               className="rise absolute top-[6px] right-0 z-10 h-[34px] !gap-[5px] !px-[12px] text-[13px]"
               style={{ animationDelay: '750ms' }}
             >
@@ -163,13 +170,13 @@ const ResultCard = ({
                 {info.seconds > 0 && info.rank
                   ? `#${info.rank} · summary`
                   : 'summary'}
-                <Ico name="next" size={14} />
+                <ChevronRight size={11} />
               </span>
             </span>
           </button>
           <DarkButton
             onClick={onRun}
-            icon={<Ico name="infinity" size={22} />}
+            icon={<InfinityIcon size={16} className="text-[#f6d98f]" />}
             className="h-[44px] !gap-[6px] !px-[10px] text-[13.5px]"
           >
             Run
@@ -453,7 +460,7 @@ export const DecodeView = ({
         <DarkButton
           onClick={revealHint}
           disabled={hintLoading}
-          icon={<Ico name="bulb" size={22} />}
+          icon={<Lightbulb size={17} />}
           className="h-[44px] w-[128px] text-[15px]"
         >
           Hint +30s
@@ -463,7 +470,7 @@ export const DecodeView = ({
           disabled={checking}
           className="h-[44px] flex-1 text-[22px]"
         >
-          <Ico name="check" size={24} />
+          <Check size={24} strokeWidth={3.4} />
           {checking ? 'Checking…' : 'Check'}
         </GoldButton>
       </div>

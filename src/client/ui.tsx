@@ -1,3 +1,4 @@
+import { ArrowLeft, CircleDot, House, Pencil, Trophy } from 'lucide-react';
 import { context, navigateTo } from '@devvit/web/client';
 import {
   useEffect,
@@ -89,10 +90,10 @@ export const UiImg = (
 
 export type Tab = 'decode' | 'scribe' | 'riddles';
 
-const TABS: { id: Tab; label: string; ico: IcoName }[] = [
-  { id: 'decode', label: 'Decode', ico: 'circle' },
-  { id: 'scribe', label: 'Scribe', ico: 'pencil' },
-  { id: 'riddles', label: 'Riddles', ico: 'crown' },
+const TABS: { id: Tab; label: string; Icon: typeof Pencil }[] = [
+  { id: 'decode', label: 'Decode', Icon: CircleDot },
+  { id: 'scribe', label: 'Scribe', Icon: Pencil },
+  { id: 'riddles', label: 'Riddles', Icon: Trophy },
 ];
 
 export const TabBar = ({
@@ -111,16 +112,16 @@ export const TabBar = ({
       type="button"
       onClick={onHome}
       aria-label="Home"
-      className="tabbar absolute top-[10px] left-[12px] flex h-[44px] w-[44px] items-center justify-center rounded-full active:scale-95"
+      className="tabbar absolute top-[10px] left-[12px] flex h-[44px] w-[44px] items-center justify-center rounded-full text-[#f6d98f] active:scale-95"
     >
-      <Ico name="home" size={26} />
+      <House size={18} strokeWidth={2.2} />
     </button>
     {!homeOnly && (
       <nav
         aria-label="Primary"
         className="tabbar absolute top-[9px] right-[12px] left-[62px] flex h-[46px] items-center rounded-full p-[2px]"
       >
-        {TABS.map(({ id, label, ico }) => {
+        {TABS.map(({ id, label, Icon }) => {
           const on = active === id;
           return (
             <button
@@ -134,7 +135,7 @@ export const TabBar = ({
                   : 'text-[#eef3ff]'
               }`}
             >
-              <Ico name={ico} size={22} />
+              <Icon size={17} strokeWidth={2.2} />
               {label}
             </button>
           );
@@ -257,9 +258,9 @@ export const BackButton = ({ onClick }: { onClick: () => void }) => (
     type="button"
     onClick={onClick}
     aria-label="Back"
-    className="absolute top-[16px] left-[14px] z-20 flex h-[44px] w-[44px] items-center justify-center rounded-full border border-[rgba(190,205,245,0.3)] bg-[rgba(14,24,56,0.7)] active:scale-95"
+    className="absolute top-[16px] left-[14px] z-20 flex h-[44px] w-[44px] items-center justify-center rounded-full border border-[rgba(190,205,245,0.3)] bg-[rgba(14,24,56,0.7)] text-[#f6d98f] active:scale-95"
   >
-    <Ico name="back" size={26} />
+    <ArrowLeft size={22} strokeWidth={2.2} />
   </button>
 );
 

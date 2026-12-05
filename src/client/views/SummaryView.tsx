@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import type {
   SummaryDay,
@@ -43,7 +44,7 @@ const Pager = ({
     <div className="mt-auto flex items-center justify-between pt-[8px]">
       <DarkButton
         onClick={() => setPage((page - 1 + pages) % pages)}
-        icon={<Ico name="prev" size={18} />}
+        icon={<ChevronLeft size={16} />}
         className="hit h-[34px] w-[84px] text-[14px]"
       >
         Prev
@@ -58,7 +59,7 @@ const Pager = ({
       </div>
       <DarkButton
         onClick={() => setPage((page + 1) % pages)}
-        icon={<Ico name="next" size={18} />}
+        icon={<ChevronRight size={16} />}
         className="hit h-[34px] w-[84px] flex-row-reverse text-[14px]"
       >
         Next

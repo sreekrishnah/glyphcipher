@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight, Send, Trash2, X } from 'lucide-react';
 import { toast } from '../toast';
 import { useState } from 'react';
 import {
@@ -164,7 +165,7 @@ export const ScribeView = ({
           <DarkButton
             onClick={handleDelete}
             disabled={deleting}
-            icon={<Ico name="trash" size={20} />}
+            icon={<Trash2 size={16} />}
             className="h-[44px] w-[112px] text-[15px]"
           >
             {deleting ? '…' : 'Delete'}
@@ -220,7 +221,7 @@ export const ScribeView = ({
             aria-label="Clear glyphs"
             className="hit flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full border border-[rgba(190,205,245,0.4)] text-[#e8f0ff]"
           >
-            <Ico name="x" size={16} />
+            <X size={14} />
           </button>
         )}
       </div>
@@ -242,7 +243,7 @@ export const ScribeView = ({
           onClick={() => setPage((p) => (p - 1 + pages) % pages)}
           className="hit flex items-center justify-center"
         >
-          <Ico name="prev" size={24} />
+          <ChevronLeft size={24} />
         </button>
         <div className="flex gap-[6px]">
           {shown.map((g) => (
@@ -264,7 +265,7 @@ export const ScribeView = ({
           onClick={() => setPage((p) => (p + 1) % pages)}
           className="hit flex items-center justify-center"
         >
-          <Ico name="next" size={24} />
+          <ChevronRight size={24} />
         </button>
       </div>
       <div className="mt-[6px] flex justify-center gap-[6px]">
@@ -293,7 +294,7 @@ export const ScribeView = ({
       <GoldButton
         onClick={publish}
         disabled={!parsedMeaning || publishing}
-        icon={<Ico name="send" size={22} />}
+        icon={<Send size={20} />}
         className="mt-auto h-[48px] w-full text-[21px] disabled:opacity-60"
       >
         {publishing ? 'Publishing…' : 'Publish Riddle'}

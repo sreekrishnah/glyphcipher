@@ -1,9 +1,16 @@
+import {
+  Clipboard,
+  Image as ImageIcon,
+  MessageCircle,
+  Share2,
+  X,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { toast } from '../toast';
 import { ToastHost } from '../ToastHost';
 import { buildShareCard, shareText, type ShareData } from '../share';
-import { copyText, DarkButton, GoldButton, Ico } from '../ui';
+import { copyText, DarkButton, GoldButton } from '../ui';
 
 type Card = { blob: Blob; url: string };
 
@@ -133,7 +140,7 @@ export const ShareSheet = ({
         aria-label="Close"
         className="fixed top-[12px] right-[12px] z-10 flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[rgba(190,205,245,0.45)] bg-[rgba(20,32,72,0.85)] active:scale-95"
       >
-        <Ico name="x" size={24} />
+        <X size={22} />
       </button>
       <div
         className="my-auto flex w-full max-w-[420px] flex-col items-center gap-[12px] py-[44px]"
@@ -161,7 +168,7 @@ export const ShareSheet = ({
           {canShare && (
             <GoldButton
               onClick={() => void nativeShare()}
-              icon={<Ico name="share" size={20} />}
+              icon={<Share2 size={18} />}
               className="col-span-2 h-[44px] text-[18px]"
             >
               Share…
@@ -170,7 +177,7 @@ export const ShareSheet = ({
           {canCopyImage && (
             <DarkButton
               onClick={() => void copyImage()}
-              icon={<Ico name="image" size={18} />}
+              icon={<ImageIcon size={16} />}
               className="h-[38px] text-[14px]"
             >
               Copy image
@@ -178,7 +185,7 @@ export const ShareSheet = ({
           )}
           <DarkButton
             onClick={() => void copyText(text)}
-            icon={<Ico name="copy" size={18} />}
+            icon={<Clipboard size={16} />}
             className="h-[38px] text-[14px]"
           >
             Copy text
@@ -186,7 +193,7 @@ export const ShareSheet = ({
           <DarkButton
             onClick={() => void postToThread()}
             disabled={posting || posted}
-            icon={<Ico name="chat" size={18} />}
+            icon={<MessageCircle size={16} />}
             className={`h-[38px] text-[14px] ${canCopyImage ? 'col-span-2' : ''}`}
           >
             {posted
