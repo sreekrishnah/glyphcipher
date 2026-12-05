@@ -1,6 +1,27 @@
 # Glyph Cipher
 
+> A new carved-stone language every day. Read three examples, work out the grammar, decode the fourth row. Fastest, cleanest decode wins.
+
 A daily language-decoding puzzle for Reddit, built on Devvit Web for the _Game of the Day 2026_ hackathon.
+
+<p align="center">
+  <img src="docs/screenshots/reddit-home.webp" alt="Glyph Cipher in a Reddit post" width="520">
+</p>
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/home.jpg" alt="Home" width="190">
+  <img src="docs/screenshots/result.jpg" alt="Decoded result" width="190">
+  <img src="docs/screenshots/run.jpg" alt="Cipher Run" width="190">
+</p>
+<p align="center">
+  <img src="docs/screenshots/atlas.jpg" alt="Language Atlas" width="190">
+  <img src="docs/screenshots/fastest.jpg" alt="Fastest times" width="190">
+  <img src="docs/screenshots/summary.jpg" alt="My Summary with streak flair switch" width="190">
+</p>
+
+_The first image is the real post on Reddit. The others are rendered from the same client against sample data, so names and times are illustrative._
 
 Each day's post carries a new carved-stone language. Three examples show how it writes a sentence; you work out its grammar (word order, plural, negation) and decode a fourth row. Fastest, cleanest decode wins the day.
 
@@ -31,6 +52,7 @@ Each day's post carries a new carved-stone language. Three examples show how it 
 - **Moving goals** – once every language is open the community goal becomes today's decodes with milestones 10, 25, 50, 100, 250, 500, 1000 and every 1000 after; My Summary shows a rolling window of the latest 24 puzzles plus all-time totals.
 - **Celebrations** – confetti and a "Decoded!" banner on a fresh solve; "Correct!" bursts in riddles and Cipher Run, with a bigger one on level-ups.
 - **Live board** – a stickied app comment on the daily post, refreshed every 15 minutes: players decoded, top 5 times, community-unlock progress, Riddle of the day.
+- **Snoovatars and streak flair** – the fastest-times board shows each player's Snoovatar. In My Summary, an opt-in switch sets a 'N-day streak' user flair in the subreddit (needs the app to have flair rights; play never depends on it). The daily post is tagged with a mod-only 'Daily Cipher' post flair.
 - **Streak** – consecutive UTC days with at least one solve.
 
 ## Stack
