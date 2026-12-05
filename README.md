@@ -4,22 +4,13 @@
 
 A daily language-decoding puzzle for Reddit, built on Devvit Web for the _Game of the Day 2026_ hackathon.
 
-<p align="center">
-  <img src="docs/screenshots/reddit-home.webp" alt="Glyph Cipher in a Reddit post" width="520">
-</p>
+![Glyph Cipher in a Reddit post](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/reddit-home.webp)
 
 ## Screenshots
 
-<p align="center">
-  <img src="docs/screenshots/home.jpg" alt="Home" width="190">
-  <img src="docs/screenshots/result.jpg" alt="Decoded result" width="190">
-  <img src="docs/screenshots/run.jpg" alt="Cipher Run" width="190">
-</p>
-<p align="center">
-  <img src="docs/screenshots/atlas.jpg" alt="Language Atlas" width="190">
-  <img src="docs/screenshots/fastest.jpg" alt="Fastest times" width="190">
-  <img src="docs/screenshots/summary.jpg" alt="My Summary with streak flair switch" width="190">
-</p>
+![Home](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/home-sm.jpg) ![Decoded result](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/result-sm.jpg) ![Cipher Run](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/run-sm.jpg)
+
+![Language Atlas](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/atlas-sm.jpg) ![Fastest times](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/fastest-sm.jpg) ![My Summary with streak flair switch](https://raw.githubusercontent.com/sreekrishnah/glyphcipher/main/docs/screenshots/summary-sm.jpg)
 
 _The first image is the real post on Reddit. The others are rendered from the same client against sample data, so names and times are illustrative._
 
