@@ -1,6 +1,7 @@
 import type { Glyph } from '../shared/glyphs';
 import { GlyphTile, STONE_RATIO } from './glyph';
 import { useFit } from './stage';
+import { UiImg } from './ui';
 
 // angle from straight up (negative = left), radius as a share of the box, twinkle delay
 const SPARKS: [number, number, number][] = [
@@ -18,7 +19,7 @@ export const Rays = ({ className }: { className: string }) => (
   >
     <div className="rays absolute inset-0" />
     {SPARKS.map(([a, r, d]) => (
-      <img
+      <UiImg
         key={a}
         src="/ui/spark-s.webp"
         alt=""
@@ -28,7 +29,6 @@ export const Rays = ({ className }: { className: string }) => (
           top: `${50 - r * 100 * Math.cos((a * Math.PI) / 180)}%`,
           animationDelay: `${d}s`,
         }}
-        draggable={false}
       />
     ))}
   </div>
@@ -55,12 +55,11 @@ export const StoneCrest = ({
     >
       <Rays className="top-1/2 left-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2" />
       {quill ? (
-        <img
+        <UiImg
           src="/ui/stone-quill.webp"
           alt=""
           className="pop relative h-[92px] w-auto"
           style={{ animationDelay: '60ms' }}
-          draggable={false}
         />
       ) : (
         <div className="relative flex items-center" style={{ gap: 8 }}>

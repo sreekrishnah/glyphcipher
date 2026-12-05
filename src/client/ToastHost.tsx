@@ -1,11 +1,11 @@
-import { CheckCircle2, CircleAlert, Info } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { onToast, type ToastKind, type ToastMsg } from './toast';
+import { Ico, type IcoName } from './ui';
 
-const LOOK: Record<ToastKind, { Icon: typeof Info; color: string }> = {
-  ok: { Icon: CheckCircle2, color: '#7ee0a0' },
-  error: { Icon: CircleAlert, color: '#ff9aa6' },
-  info: { Icon: Info, color: '#f6d98f' },
+const LOOK: Record<ToastKind, { ico: IcoName; color: string }> = {
+  ok: { ico: 'check', color: '#7ee0a0' },
+  error: { ico: 'alert', color: '#ff9aa6' },
+  info: { ico: 'info', color: '#f6d98f' },
 };
 
 // Rendered inside the scaled stage (and again inside the share overlay) so it always looks part of the app;
@@ -26,7 +26,7 @@ export const ToastHost = ({
   }, [msg]);
 
   if (!msg) return null;
-  const { Icon, color } = LOOK[msg.kind];
+  const { ico, color } = LOOK[msg.kind];
   return (
     <div
       className={`pointer-events-none inset-x-0 z-[200] flex justify-center px-[16px] ${className}`}
@@ -45,7 +45,7 @@ export const ToastHost = ({
           borderColor: `${color}88`,
         }}
       >
-        <Icon size={19} strokeWidth={2.4} className="shrink-0" color={color} />
+        <Ico name={ico} size={22} />
         <span>{msg.text}</span>
       </button>
     </div>

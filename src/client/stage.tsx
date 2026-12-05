@@ -6,16 +6,17 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { UiImg } from './ui';
 
 const H = 488; // minimum design height; taller posts get a taller canvas
 const MAX_H = 760;
 const MIN_W = 360;
 const MAX_W = 520;
 
-type Fit = { w: number; k: number };
-const FitContext = createContext<Fit>({ w: 392, k: 1 });
+type Fit = { w: number; h: number; k: number };
+const FitContext = createContext<Fit>({ w: 392, h: H, k: 1 });
 
-// w = design-column width in design px, k = size multiplier (1 on phones, up to 1.3 on wide posts).
+// w, h = design-column size in design px (h is at least 488), k = size multiplier (1 on phones, up to 1.3 on wide posts).
 export const useFit = () => useContext(FitContext);
 
 // The frame fills the whole post (art + border); a design column of 488px height is
@@ -36,7 +37,7 @@ const Ambient = () => (
     aria-hidden="true"
   >
     {FLAKES.map((x, i) => (
-      <img
+      <UiImg
         key={`f${i}`}
         src={i % 3 === 0 ? '/ui/flake-m.webp' : '/ui/flake-s.webp'}
         alt=""
@@ -51,7 +52,7 @@ const Ambient = () => (
       />
     ))}
     {SPARKS.map(([x, y], i) => (
-      <img
+      <UiImg
         key={`s${i}`}
         src="/ui/spark-m.webp"
         alt=""
@@ -108,9 +109,10 @@ export const Stage = ({ children }: { children: ReactNode }) => {
             height: m.h,
             transform: `scale(${m.scale})`,
             transformOrigin: 'top left',
+            ['--side' as string]: m.w < 420 ? '7%' : '12.3%',
           }}
         >
-          <FitContext.Provider value={{ w: m.w, k: 1 }}>
+          <FitContext.Provider value={{ w: m.w, h: m.h, k: 1 }}>
             {children}
           </FitContext.Provider>
         </div>

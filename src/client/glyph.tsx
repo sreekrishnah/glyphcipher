@@ -1,13 +1,13 @@
 import type { Glyph } from '../shared/glyphs';
+import { UiImg } from './ui';
 
 // Glyph art: glow-on-black WebPs, blended with `screen` so only the amber glow shows on the stone.
 export const GlyphImg = ({ glyph, size }: { glyph: Glyph; size: number }) => (
-  <img
+  <UiImg
     src={`/glyphs/${glyph}.webp`}
     alt=""
     width={size}
     height={size}
-    draggable={false}
     style={{ mixBlendMode: 'screen' }}
   />
 );

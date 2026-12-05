@@ -1,16 +1,6 @@
-import {
-  BookOpen,
-  ChevronLeft,
-  ChevronRight,
-  Crown,
-  Feather,
-  Mountain,
-  Play,
-  Snowflake,
-} from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import type { AtlasEntry, ScribeLeaderboardEntry } from '../../shared/api';
-import { DarkButton, GoldButton, Heading } from '../ui';
+import { DarkButton, GoldButton, Heading, Ico, UiImg } from '../ui';
 
 const Pager = ({
   page,
@@ -24,8 +14,8 @@ const Pager = ({
   <div className="mt-auto flex items-center justify-between">
     <DarkButton
       onClick={() => setPage((page - 1 + pages) % pages)}
-      icon={<ChevronLeft size={16} />}
-      className="h-[36px] w-[84px] text-[14px]"
+      icon={<Ico name="prev" size={18} />}
+      className="hit h-[36px] w-[84px] text-[14px]"
     >
       Prev
     </DarkButton>
@@ -39,16 +29,25 @@ const Pager = ({
     </div>
     <DarkButton
       onClick={() => setPage((page + 1) % pages)}
-      icon={<ChevronRight size={16} />}
-      className="h-[36px] w-[84px] flex-row-reverse text-[14px]"
+      icon={<Ico name="next" size={18} />}
+      className="hit h-[36px] w-[84px] flex-row-reverse text-[14px]"
     >
       Next
     </DarkButton>
   </div>
 );
 
-const Screen = ({ children }: { children: ReactNode }) => (
-  <div className="absolute inset-x-[26px] top-[62px] bottom-[16px] flex flex-col">
+// back: pages with only a back button in the corner start their title on that row; tabbed pages start below the tab bar
+const Screen = ({
+  children,
+  back = false,
+}: {
+  children: ReactNode;
+  back?: boolean;
+}) => (
+  <div
+    className={`absolute inset-x-(--side) bottom-[16px] flex flex-col ${back ? 'top-[21px]' : 'top-[62px]'}`}
+  >
     {children}
   </div>
 );
@@ -74,7 +73,7 @@ export const AtlasView = ({
   return (
     <Screen>
       <Heading
-        icon={<BookOpen size={26} strokeWidth={1.8} />}
+        icon={<Ico name="grid" size={28} />}
         sub="Solve together to unlock the next one."
       >
         Language Atlas
@@ -95,11 +94,10 @@ export const AtlasView = ({
               <span
                 className={`flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-[12px] ${active ? 'bg-[#2a1b0c]' : 'bg-[#1a2d60]'}`}
               >
-                <img
+                <UiImg
                   src="/ui/flake-m.webp"
                   alt=""
                   className={`h-[24px] w-[24px] ${locked ? 'opacity-50' : ''}`}
-                  draggable={false}
                 />
               </span>
               <span className="min-w-0 flex-1">
@@ -116,7 +114,7 @@ export const AtlasView = ({
                     : e.day === unlocked && unlocked < entries.length
                       ? `${e.solves}/${target} decoded to open #${e.day + 1}`
                       : e.solved
-                        ? `Decoded ✓ · ${e.solves} solved`
+                        ? `Decoded · ${e.solves} solved`
                         : e.tagline}
                 </span>
                 {e.day === unlocked && unlocked < entries.length && (
@@ -131,17 +129,16 @@ export const AtlasView = ({
                 )}
               </span>
               {locked ? (
-                <img
+                <UiImg
                   src="/ui/lock.webp"
                   alt="Locked"
                   className="h-[38px] w-auto"
-                  draggable={false}
                 />
               ) : (
                 <span
-                  className={`flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full ${active ? 'bg-[#2a1b0c] text-[#f6d98f]' : 'bg-[#2e4483] text-[#e8f0ff]'}`}
+                  className={`flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full ${active ? 'bg-[#2a1b0c]' : 'bg-[#2e4483]'}`}
                 >
-                  <Play size={14} className="fill-current" />
+                  <Ico name="play" size={20} />
                 </span>
               )}
             </button>
@@ -152,8 +149,6 @@ export const AtlasView = ({
     </Screen>
   );
 };
-
-const AVATARS = [Feather, Snowflake, Mountain];
 
 export const TopScribesView = ({
   entries,
@@ -170,9 +165,9 @@ export const TopScribesView = ({
   const slice = entries.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
   return (
-    <Screen>
+    <Screen back>
       <Heading
-        icon={<Crown size={26} strokeWidth={1.8} className="fill-[#f6c25a]" />}
+        icon={<Ico name="crown" size={28} />}
         sub="The clearest riddles, solved by the community."
       >
         Top Scribes
@@ -188,38 +183,27 @@ export const TopScribesView = ({
       ) : (
         <div className="mt-[12px] flex flex-col gap-[9px]">
           {slice.map((r, i) => {
-            const Icon = AVATARS[(r.rank - 1) % AVATARS.length] ?? Feather;
             const tier = Math.min(3, r.rank);
             return (
               <div
                 key={r.username}
                 style={{ animationDelay: `${i * 70}ms` }}
-                className="panel rise flex h-[64px] items-center gap-[8px] rounded-[16px] px-[8px]"
+                className="panel rise flex h-[64px] items-center gap-[10px] rounded-[16px] px-[12px]"
               >
-                <span className="relative flex h-[44px] w-[44px] shrink-0 items-center justify-center">
-                  <img
+                <span
+                  aria-label={`Rank ${r.rank}`}
+                  className="relative flex h-[44px] w-[44px] shrink-0 items-center justify-center"
+                >
+                  <UiImg
                     src={`/ui/medal-${tier}.webp`}
-                    alt={`Rank ${r.rank}`}
+                    alt=""
                     className="h-[44px] w-auto"
-                    draggable={false}
                   />
                   {r.rank > 3 && (
                     <span className="absolute text-[15px] font-extrabold text-[#e8f0ff]">
                       {r.rank}
                     </span>
                   )}
-                </span>
-                <span className="relative flex h-[46px] w-[44px] shrink-0 items-center justify-center">
-                  <img
-                    src={`/ui/ring-${tier}.webp`}
-                    alt=""
-                    className="h-full w-auto"
-                    draggable={false}
-                  />
-                  <Icon
-                    size={19}
-                    className="absolute mt-[4px] text-[#ffd37a]"
-                  />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] leading-tight font-extrabold">
@@ -268,7 +252,7 @@ export const HowToPlayView = () => {
     },
   ];
   return (
-    <Screen>
+    <Screen back>
       <Heading sub="Decode a new language in a minute.">How to Play</Heading>
       <div className="mt-[16px] flex flex-col gap-[10px]">
         {steps.map((s, i) => (
@@ -281,11 +265,10 @@ export const HowToPlayView = () => {
               {i + 1}
             </span>
             <span className="flex h-[48px] w-[52px] shrink-0 items-center justify-center">
-              <img
+              <UiImg
                 src={s.icon}
                 alt=""
                 className="max-h-[48px] max-w-[52px]"
-                draggable={false}
               />
             </span>
             <span className="min-w-0 text-[15.5px] leading-snug font-extrabold">

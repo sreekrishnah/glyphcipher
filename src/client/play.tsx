@@ -13,16 +13,33 @@ import { DecodeView } from './views/DecodeView';
 import { HomeView } from './views/HomeView';
 import { AtlasView, HowToPlayView, TopScribesView } from './views/OverlayViews';
 import { RiddlesView } from './views/RiddlesView';
-import { ScribeView } from './views/ScribeView';
+import { RunView } from './views/RunView';
+import { ScribeGate, ScribeView } from './views/ScribeView';
 import { Stage } from './stage';
 import { ToastHost } from './ToastHost';
 import { SplashView } from './views/SplashView';
 import { SummaryView } from './views/SummaryView';
 import { TimesView } from './views/TimesView';
+import { topLiked } from '../shared/rules';
 import { BackButton, TabBar, type Tab } from './ui';
+import { preloadUiAssets } from './uiAssets';
 
 type Screen =
-  'splash' | 'home' | Tab | 'atlas' | 'top' | 'help' | 'times' | 'summary';
+  | 'splash'
+  | 'home'
+  | Tab
+  | 'atlas'
+  | 'top'
+  | 'help'
+  | 'times'
+  | 'summary'
+  | 'run';
+
+// Players' Pick (the most-liked community riddle) leads the list
+const pickFirst = (list: RiddleCard[]): RiddleCard[] => {
+  const pick = topLiked(list);
+  return pick ? [pick, ...list.filter((r) => r.id !== pick.id)] : list;
+};
 
 export const Play = ({ initial = 'splash' }: { initial?: Screen }) => {
   const [screen, setScreen] = useState<Screen>(initial);
@@ -58,7 +75,7 @@ export const Play = ({ initial = 'splash' }: { initial?: Screen }) => {
       const r = await fetch('/api/scribe/list');
       if (!r.ok) return;
       const data: RiddleListResponse = await r.json();
-      setRiddles(data.riddles);
+      setRiddles(pickFirst(data.riddles));
     } finally {
       setRiddlesLoading(false);
     }
@@ -77,6 +94,7 @@ export const Play = ({ initial = 'splash' }: { initial?: Screen }) => {
   }, []);
 
   useEffect(() => {
+    preloadUiAssets();
     let active = true;
     const init = async () => {
       try {
@@ -91,7 +109,7 @@ export const Play = ({ initial = 'splash' }: { initial?: Screen }) => {
         const r = await fetch('/api/scribe/list');
         if (r.ok) {
           const data: RiddleListResponse = await r.json();
-          if (active) setRiddles(data.riddles);
+          if (active) setRiddles(pickFirst(data.riddles));
         }
       } finally {
         if (active) setRiddlesLoading(false);
@@ -209,15 +227,20 @@ export const Play = ({ initial = 'splash' }: { initial?: Screen }) => {
       {(screen === 'top' ||
         screen === 'help' ||
         screen === 'times' ||
-        screen === 'summary') && (
+        screen === 'summary' ||
+        screen === 'run') && (
         <BackButton
           onClick={() =>
             go(
-              screen === 'times'
-                ? timesFrom
-                : screen === 'summary'
-                  ? summaryFrom
-                  : 'home'
+              screen === 'run'
+                ? 'decode'
+                : screen === 'times'
+                  ? timesFrom
+                  : screen === 'summary'
+                    ? summaryFrom
+                    : screen === 'top'
+                      ? 'riddles'
+                      : 'home'
             )
           }
         />
@@ -230,9 +253,10 @@ export const Play = ({ initial = 'splash' }: { initial?: Screen }) => {
             onPlay={() => go('decode')}
             onAtlas={() => go('atlas')}
             onTimes={() => go('times', daily.day)}
-            onTop={() => go('top')}
             onHelp={() => go('help')}
             onSummary={() => go('summary')}
+            onTop={() => go('top')}
+            onScribe={() => go('scribe')}
           />
         )}
         {screen === 'decode' && (
@@ -242,9 +266,14 @@ export const Play = ({ initial = 'splash' }: { initial?: Screen }) => {
             onSolvedUpdate={handleSolvedUpdate}
             onHome={() => go('home')}
             onSummary={() => go('summary')}
+            onRun={() => go('run')}
+            onReload={() => void loadDay(daily.day)}
           />
         )}
-        {screen === 'scribe' && (
+        {screen === 'scribe' && !daily.solved && (
+          <ScribeGate onPlay={() => go('decode')} />
+        )}
+        {screen === 'scribe' && daily.solved && (
           <ScribeView
             day={daily.day}
             languageName={daily.name}
@@ -275,6 +304,7 @@ export const Play = ({ initial = 'splash' }: { initial?: Screen }) => {
               setRiddles((prev) => prev.filter((r) => r.id !== id))
             }
             onGoScribe={() => go('scribe')}
+            onTop={() => go('top')}
           />
         )}
         {screen === 'atlas' && (
@@ -297,6 +327,7 @@ export const Play = ({ initial = 'splash' }: { initial?: Screen }) => {
           />
         )}
         {screen === 'help' && <HowToPlayView />}
+        {screen === 'run' && <RunView />}
         {screen === 'times' && (
           <TimesView data={times} loading={timesLoading} />
         )}

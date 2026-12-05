@@ -1,11 +1,3 @@
-import {
-  Check,
-  Lightbulb,
-  Share2,
-  Snowflake,
-  Target,
-  Timer,
-} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NOUNS, VERBS, type Glyph, type Meaning } from '../../shared/glyphs';
 import type {
@@ -13,10 +5,11 @@ import type {
   SolvedInfo,
   ValidateResponse,
 } from '../../shared/api';
+import { Celebrate } from '../Celebrate';
 import { useFit } from '../stage';
 import { GlyphRow } from '../glyph';
 import type { ShareData } from '../share';
-import { DarkButton, fmtTime, GoldButton, Stat } from '../ui';
+import { DarkButton, fmtTime, GoldButton, Stat, Ico, UiImg } from '../ui';
 import { ShareSheet } from './ShareSheet';
 
 const START: Meaning = {
@@ -39,7 +32,7 @@ const Chip = ({
     type="button"
     onClick={onClick}
     aria-pressed={on}
-    className={`h-[29px] flex-1 rounded-[10px] text-[13.5px] font-bold transition-transform active:scale-95 ${
+    className={`hit h-[29px] flex-1 rounded-[10px] text-[13.5px] font-bold transition-transform active:scale-95 ${
       on
         ? 'gold !shadow-[0_0_10px_rgba(255,190,70,0.5),inset_0_1px_0_rgba(255,255,255,0.7)]'
         : 'dark-btn !shadow-none'
@@ -54,13 +47,14 @@ const ResultCard = ({
   info,
   tries,
   onSummary,
+  onRun,
 }: {
   daily: DailyResponse;
   info: SolvedInfo;
   tries: number;
   onSummary: () => void;
+  onRun: () => void;
 }) => {
-  const narrow = useFit().w < 430; // phone width: shorter chips so nothing is clipped
   const [sharing, setSharing] = useState(false);
   const shareData: ShareData = {
     day: daily.day,
@@ -74,105 +68,112 @@ const ResultCard = ({
 
   return (
     <>
-      <div className="absolute inset-x-[26px] top-[56px] bottom-[16px] flex flex-col justify-between">
-        <div>
-          <div className="flex justify-center">
-            <img
-              src="/ui/stone-glyph.webp"
-              alt=""
-              className="pop h-[128px] w-auto"
-              draggable={false}
-            />
+      <div className="absolute inset-x-(--side) top-[56px] bottom-[16px] flex flex-col">
+        <div className="flex flex-1 flex-col justify-center gap-[10px]">
+          <div className="relative">
+            <GoldButton
+              onClick={() => setSharing(true)}
+              icon={<Ico name="share" size={20} />}
+              className="rise absolute top-[6px] right-0 z-10 h-[34px] !gap-[5px] !px-[12px] text-[13px]"
+              style={{ animationDelay: '750ms' }}
+            >
+              Share
+            </GoldButton>
+            <div className="flex justify-center">
+              <UiImg
+                src="/ui/stone-glyph.webp"
+                alt=""
+                className="pop h-[76px] w-auto"
+              />
+            </div>
+            <div
+              className="drop-in -mt-[24px] flex justify-center"
+              style={{ animationDelay: '650ms' }}
+            >
+              <UiImg
+                src="/ui/ribbon-decoded.webp"
+                alt="Decoded!"
+                className="h-[60px] w-auto"
+              />
+            </div>
           </div>
+
+          {daily.target.length > 0 && (
+            <div className="flex justify-center">
+              <GlyphRow
+                glyphs={daily.target}
+                size={daily.target.length > 4 ? 40 : 46}
+                gap={6}
+                stagger={90}
+                highlightIndices={daily.target.map((_, i) => i)}
+              />
+            </div>
+          )}
+
           <div
-            className="drop-in -mt-[26px] flex justify-center"
-            style={{ animationDelay: '650ms' }}
+            className="parch parch-plain rise rounded-[14px] py-[5px] text-center text-[22px] leading-tight font-extrabold"
+            style={{ animationDelay: '800ms' }}
           >
-            <img
-              src="/ui/ribbon-decoded.webp"
-              alt="Decoded!"
-              className="h-[66px] w-auto"
-              draggable={false}
-            />
+            {info.english}
+          </div>
+
+          <div
+            className="panel rise rounded-[16px] px-[16px] py-[8px]"
+            style={{ animationDelay: '900ms' }}
+          >
+            <p className="mb-[3px] text-[15px] font-extrabold text-white">
+              Rules you discovered
+            </p>
+            <ul className="flex flex-col gap-[2px] text-[13.5px] font-semibold text-[#eef3ff]">
+              {info.rules.map((r) => (
+                <li
+                  key={r}
+                  className="flex items-center gap-[9px] leading-[1.3]"
+                >
+                  <Ico name="check" size={26} />
+                  {r}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
         <div
-          className="parch parch-plain rise mt-[8px] rounded-[14px] py-[5px] text-center text-[23px] leading-tight font-extrabold"
-          style={{ animationDelay: '800ms' }}
-        >
-          {info.english}
-        </div>
-
-        <div
-          className="panel rise mt-[8px] rounded-[16px] px-[16px] py-[8px]"
-          style={{ animationDelay: '900ms' }}
-        >
-          <p className="mb-[3px] text-[15.5px] font-extrabold text-white">
-            Rules you discovered
-          </p>
-          <ul className="flex flex-col gap-[2px] text-[13.5px] font-semibold text-[#eef3ff]">
-            {info.rules.map((r) => (
-              <li key={r} className="flex items-center gap-[9px] leading-[1.3]">
-                <Check
-                  size={16}
-                  strokeWidth={3}
-                  className="shrink-0 text-[#7ee0a0]"
-                />
-                {r}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div
-          className={`rise grid gap-[6px] pt-[10px] ${narrow ? 'grid-cols-[0.85fr_0.8fr_1.35fr_1fr]' : 'grid-cols-[0.8fr_1.1fr_1.25fr_0.95fr]'}`}
+          className="rise grid grid-cols-[1fr_1.3fr_0.95fr] gap-[8px] pt-[8px]"
           style={{ animationDelay: '1000ms' }}
         >
           <Stat
-            icon={narrow ? null : <Target size={16} />}
-            className="h-[42px] !gap-[4px] whitespace-nowrap !text-[12.5px]"
+            icon={<Ico name="fire" size={28} />}
+            className="h-[44px] !gap-[5px] px-[8px] whitespace-nowrap !text-[13px]"
           >
-            {tries} {tries === 1 ? 'try' : 'tries'}
-          </Stat>
-          <Stat
-            icon={
-              <img
-                src="/ui/ico-fire.webp"
-                alt=""
-                className="h-[20px] w-auto"
-                draggable={false}
-              />
-            }
-            className="h-[42px] !gap-[4px] whitespace-nowrap !text-[12.5px]"
-          >
-            {narrow ? `${info.streak}d` : `Streak ${info.streak}`}
+            {`Streak ${info.streak}`}
           </Stat>
           <button
             type="button"
             onClick={onSummary}
             aria-label="Open my summary"
-            className="panel flex h-[42px] items-center justify-center gap-[4px] rounded-[16px] font-bold whitespace-nowrap active:scale-95"
+            className="panel flex h-[44px] items-center justify-center gap-[6px] rounded-[16px] px-[8px] font-bold whitespace-nowrap active:scale-95"
           >
-            <Timer size={16} className="text-[#f6d98f]" />
-            <span className="flex flex-col text-center leading-[1.05]">
+            <Ico name="timer" size={26} />
+            <span className="flex flex-col leading-[1.05]">
               <span className="text-[13.5px] font-extrabold">
                 {info.seconds > 0 ? fmtTime(info.seconds) : '—'}
               </span>
-              <span className="text-[10px] font-semibold text-[#9fb4e6]">
+              <span className="flex items-center text-[11px] font-semibold text-[#9fb4e6]">
                 {info.seconds > 0 && info.rank
-                  ? `#${info.rank} · summary ›`
-                  : 'summary ›'}
+                  ? `#${info.rank} · summary`
+                  : 'summary'}
+                <Ico name="next" size={14} />
               </span>
             </span>
           </button>
-          <GoldButton
-            onClick={() => setSharing(true)}
-            icon={<Share2 size={15} />}
-            className="h-[42px] !gap-[4px] !px-[6px] text-[13.5px]"
+          <DarkButton
+            onClick={onRun}
+            icon={<Ico name="infinity" size={22} />}
+            className="h-[44px] !gap-[6px] !px-[10px] text-[13.5px]"
           >
-            Share
-          </GoldButton>
+            Run
+          </DarkButton>
         </div>
       </div>
       {sharing && (
@@ -191,11 +192,15 @@ export const DecodeView = ({
   onSolvedUpdate,
   onHome,
   onSummary,
+  onRun,
+  onReload,
 }: {
   daily: DailyResponse;
   onSolvedUpdate: (res: ValidateResponse) => void;
   onHome: () => void;
   onSummary: () => void;
+  onRun: () => void;
+  onReload: () => void;
 }) => {
   const [answer, setAnswer] = useState<Meaning>(START);
   const [result, setResult] = useState<ValidateResponse | null>(null);
@@ -210,16 +215,21 @@ export const DecodeView = ({
   const solved = result?.solved ?? daily.solved;
   const tries = result?.attempts ?? daily.attempts;
 
-  // The leaderboard clock starts when an unsolved puzzle is first opened.
+  // The clock starts when an unsolved puzzle is first opened; the server only reveals the puzzle after that.
   const { day, solved: wasSolved } = daily;
-  useEffect(() => {
-    if (wasSolved) return;
-    void fetch('/api/start', {
+  const hidden = !wasSolved && daily.examples.length === 0;
+  const startPuzzle = () =>
+    fetch('/api/start', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ day }),
-    }).catch(() => undefined);
-  }, [day, wasSolved]);
+    })
+      .then(onReload)
+      .catch(() => undefined);
+  useEffect(() => {
+    if (hidden) void startPuzzle();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [day, hidden]);
 
   const submit = async () => {
     if (checking) return;
@@ -282,14 +292,41 @@ export const DecodeView = ({
     return glyphs[0] && glyphs[0] === glyphs[1] ? [0, 1] : [];
   };
 
+  if (hidden)
+    return (
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-[12px]">
+        <p className="blink text-[14px] font-bold text-[#c8d6ff]">
+          Carving stones…
+        </p>
+        <DarkButton
+          onClick={() => void startPuzzle()}
+          className="hit h-[36px] px-[18px] text-[14px]"
+        >
+          Retry
+        </DarkButton>
+      </div>
+    );
+
   if (solved)
     return (
-      <ResultCard
-        daily={daily}
-        info={solved}
-        tries={tries}
-        onSummary={onSummary}
-      />
+      <>
+        <ResultCard
+          daily={daily}
+          info={solved}
+          tries={tries}
+          onSummary={onSummary}
+          onRun={onRun}
+        />
+        {result?.correct && (
+          <Celebrate
+            sub={
+              solved.seconds > 0
+                ? `Cracked in ${fmtTime(solved.seconds)}${solved.rank ? ` · #${solved.rank} today` : ''}`
+                : undefined
+            }
+          />
+        )}
+      </>
     );
 
   const latestHint = hints.length > 0 ? hints[hints.length - 1] : null;
@@ -300,26 +337,33 @@ export const DecodeView = ({
   );
 
   return (
-    <div className="absolute inset-x-[26px] top-[8px] bottom-[10px] flex flex-col">
+    <div className="absolute inset-x-(--side) top-[8px] bottom-[10px] flex flex-col">
       <button
         type="button"
         onClick={onHome}
         aria-label="Home"
         className="rise mx-auto block"
       >
-        <img
+        <UiImg
           src="/ui/plaque.webp"
           alt="GLYPH CIPHER"
           className="h-[58px] w-auto"
-          draggable={false}
         />
       </button>
       <div className="plank rise flex h-[46px] items-center justify-between px-[8px]">
-        <Snowflake size={18} strokeWidth={1.7} className="text-[#2a1b0c]" />
+        <UiImg
+          src="/ui/flake-m.webp"
+          alt=""
+          className="h-[18px] w-[18px] shrink-0 object-contain"
+        />
         <div className="min-w-0 truncate text-center text-[15.5px] font-extrabold whitespace-nowrap">
           #{daily.day} · The {daily.name}
         </div>
-        <Snowflake size={18} strokeWidth={1.7} className="text-[#2a1b0c]" />
+        <UiImg
+          src="/ui/flake-m.webp"
+          alt=""
+          className="h-[18px] w-[18px] shrink-0 object-contain"
+        />
       </div>
 
       <section
@@ -409,7 +453,7 @@ export const DecodeView = ({
         <DarkButton
           onClick={revealHint}
           disabled={hintLoading}
-          icon={<Lightbulb size={17} />}
+          icon={<Ico name="bulb" size={22} />}
           className="h-[44px] w-[128px] text-[15px]"
         >
           Hint +30s
@@ -419,7 +463,7 @@ export const DecodeView = ({
           disabled={checking}
           className="h-[44px] flex-1 text-[22px]"
         >
-          <Check size={24} strokeWidth={3.4} />
+          <Ico name="check" size={24} />
           {checking ? 'Checking…' : 'Check'}
         </GoldButton>
       </div>

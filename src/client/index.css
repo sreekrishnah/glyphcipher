@@ -444,3 +444,127 @@ button {
   pointer-events: none;
   animation: twinkle var(--dur) ease-in-out var(--del) infinite;
 }
+
+/* Victory burst (Celebrate.tsx) */
+@keyframes confetti-fly {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(0.4);
+    opacity: 1;
+  }
+  35% {
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--rot) * 0.5))
+      scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) + 420px))
+      rotate(var(--rot)) scale(1);
+    opacity: 0;
+  }
+}
+.confetti {
+  animation: confetti-fly 2.1s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes banner-pop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  18% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+  30% {
+    transform: scale(1);
+  }
+  80% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.06) translateY(-14px);
+    opacity: 0;
+  }
+}
+.celebrate-banner {
+  animation: banner-pop 2s ease-out both;
+}
+@keyframes flash-fade {
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.celebrate-flash {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(255, 220, 120, 0.7),
+    transparent 62%
+  );
+  animation: flash-fade 0.9s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti,
+  .celebrate-flash {
+    animation: none;
+    opacity: 0;
+  }
+  .celebrate-banner {
+    animation-duration: 0.01s;
+    animation-delay: 1.6s;
+  }
+}
+
+/* Winning answer glow (riddles) */
+@keyframes win-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 6px rgba(255, 200, 80, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+  50% {
+    box-shadow:
+      0 0 22px rgba(255, 210, 90, 0.95),
+      inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+}
+.win-pulse {
+  animation:
+    pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both,
+    win-pulse 1.2s ease-in-out 0.5s 3;
+}
+
+/* Riddle answers: green for right, red for wrong (the right one then shows in the gold/wood style) */
+.choice-ok {
+  border: 2px solid #4ade80;
+  background: linear-gradient(180deg, #14532d, #0d3a21);
+  box-shadow:
+    0 0 14px rgba(74, 222, 128, 0.55),
+    inset 0 0 0 1px rgba(134, 239, 172, 0.3);
+  color: #eafff1;
+}
+.choice-bad {
+  border: 2px solid #fb5a6c;
+  background: linear-gradient(180deg, #5a1420, #3b0e17);
+  box-shadow:
+    0 0 14px rgba(251, 90, 108, 0.55),
+    inset 0 0 0 1px rgba(255, 154, 166, 0.3);
+  color: #ffe4e8;
+}
+
+/* invisible 44px touch target for compact controls (visual size unchanged) */
+.hit {
+  position: relative;
+}
+.hit::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}

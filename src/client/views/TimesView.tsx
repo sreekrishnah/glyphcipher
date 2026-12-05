@@ -1,7 +1,6 @@
-import { ChevronLeft, ChevronRight, Timer } from 'lucide-react';
 import { useState } from 'react';
 import type { TimesEntry, TimesResponse } from '../../shared/api';
-import { DarkButton, fmtTime, Heading } from '../ui';
+import { Avatar, DarkButton, fmtTime, Heading, Ico, UiImg } from '../ui';
 
 const PAGE_SIZE = 4;
 
@@ -14,12 +13,14 @@ const Row = ({ e, i }: { e: TimesEntry; i: number }) => {
         e.isMe ? 'panel-gold' : 'panel'
       }`}
     >
-      <span className="relative flex h-[40px] w-[42px] shrink-0 items-center justify-center">
-        <img
+      <span
+        aria-label={`Rank ${e.rank}`}
+        className="relative flex h-[40px] w-[42px] shrink-0 items-center justify-center"
+      >
+        <UiImg
           src={`/ui/medal-${tier}.webp`}
-          alt={`Rank ${e.rank}`}
+          alt=""
           className="h-[40px] w-auto"
-          draggable={false}
         />
         {e.rank > 3 && (
           <span className="absolute text-[14px] font-extrabold text-[#e8f0ff]">
@@ -27,6 +28,7 @@ const Row = ({ e, i }: { e: TimesEntry; i: number }) => {
           </span>
         )}
       </span>
+      <Avatar url={e.avatarUrl} size={30} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] leading-tight font-extrabold">
           u/{e.username}
@@ -62,9 +64,9 @@ export const TimesView = ({
   const meOffBoard = data?.me && !entries.some((e) => e.isMe) ? data.me : null;
 
   return (
-    <div className="absolute inset-x-[26px] top-[62px] bottom-[16px] flex flex-col">
+    <div className="absolute inset-x-(--side) top-[21px] bottom-[16px] flex flex-col">
       <Heading
-        icon={<Timer size={26} strokeWidth={1.8} />}
+        icon={<Ico name="timer" size={26} />}
         sub={`Day ${data?.day ?? ''} · +${data?.penaltySeconds ?? 20}s per wrong, +${data?.hintPenaltySeconds ?? 30}s per hint`}
       >
         Fastest Times
@@ -100,8 +102,8 @@ export const TimesView = ({
         <div className="mt-auto flex items-center justify-between">
           <DarkButton
             onClick={() => setPage((page - 1 + pages) % pages)}
-            icon={<ChevronLeft size={16} />}
-            className="h-[36px] w-[84px] text-[14px]"
+            icon={<Ico name="prev" size={18} />}
+            className="hit h-[36px] w-[84px] text-[14px]"
           >
             Prev
           </DarkButton>
@@ -115,8 +117,8 @@ export const TimesView = ({
           </div>
           <DarkButton
             onClick={() => setPage((page + 1) % pages)}
-            icon={<ChevronRight size={16} />}
-            className="h-[36px] w-[84px] flex-row-reverse text-[14px]"
+            icon={<Ico name="next" size={18} />}
+            className="hit h-[36px] w-[84px] flex-row-reverse text-[14px]"
           >
             Next
           </DarkButton>

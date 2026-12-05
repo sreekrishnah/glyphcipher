@@ -1,18 +1,21 @@
-import {
-  BarChart3,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Lock,
-  Timer,
-} from 'lucide-react';
 import { useState } from 'react';
 import type {
   SummaryDay,
   SummaryResponse,
   SummaryRiddle,
 } from '../../shared/api';
-import { DarkButton, fmtTime, GoldButton, Heading } from '../ui';
+import {
+  Avatar,
+  DarkButton,
+  fmtTime,
+  GoldButton,
+  Heading,
+  Ico,
+  UiImg,
+} from '../ui';
+import { toast } from '../toast';
+import { useFit } from '../stage';
+import type { FlairResponse } from '../../shared/api';
 
 const PAGE_SIZE = 3;
 
@@ -40,8 +43,8 @@ const Pager = ({
     <div className="mt-auto flex items-center justify-between pt-[8px]">
       <DarkButton
         onClick={() => setPage((page - 1 + pages) % pages)}
-        icon={<ChevronLeft size={16} />}
-        className="h-[34px] w-[84px] text-[14px]"
+        icon={<Ico name="prev" size={18} />}
+        className="hit h-[34px] w-[84px] text-[14px]"
       >
         Prev
       </DarkButton>
@@ -55,8 +58,8 @@ const Pager = ({
       </div>
       <DarkButton
         onClick={() => setPage((page + 1) % pages)}
-        icon={<ChevronRight size={16} />}
-        className="h-[34px] w-[84px] flex-row-reverse text-[14px]"
+        icon={<Ico name="next" size={18} />}
+        className="hit h-[34px] w-[84px] flex-row-reverse text-[14px]"
       >
         Next
       </DarkButton>
@@ -100,11 +103,15 @@ const DayRow = ({
         }`}
       >
         {d.solved ? (
-          <Check size={20} strokeWidth={3.2} />
+          <Ico name="check" size={26} />
         ) : d.open ? (
-          <Timer size={18} />
+          <Ico name="timer" size={26} />
         ) : (
-          <Lock size={17} />
+          <UiImg
+            src="/ui/lock.webp"
+            alt=""
+            className="h-[22px] w-auto shrink-0"
+          />
         )}
       </span>
       <span className="min-w-0 flex-1">
@@ -123,7 +130,7 @@ const DayRow = ({
             {timed ? fmtTime(d.seconds) : '—'}
           </span>
           {timed && (
-            <span className="block text-[10.5px] font-semibold text-[#4a3010]">
+            <span className="block text-[11.5px] font-semibold text-[#4a3010]">
               time taken
             </span>
           )}
@@ -166,12 +173,30 @@ export const SummaryView = ({
 }) => {
   const [tab, setTab] = useState<'puzzles' | 'riddles'>('puzzles');
   const [page, setPage] = useState(0);
+  const [flairSet, setFlairSet] = useState<boolean | null>(null);
+  const flairOn = flairSet ?? data?.flair ?? false;
+  const toggleFlair = async () => {
+    try {
+      const r = await fetch('/api/flair', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ on: !flairOn }),
+      });
+      const j: FlairResponse = await r.json();
+      setFlairSet(j.on);
+      if (!j.applied) toast("Flair isn't available in this community yet");
+      else toast(j.on ? 'Streak flair on' : 'Streak flair off', 'ok');
+    } catch {
+      toast('Could not update flair', 'error');
+    }
+  };
 
   const list: (SummaryDay | SummaryRiddle)[] =
     tab === 'puzzles' ? (data?.days ?? []) : (data?.riddles.mine ?? []);
-  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  const pageSize = useFit().h < 560 ? 2 : PAGE_SIZE; // the flair row costs a row on the shortest posts
+  const pages = Math.max(1, Math.ceil(list.length / pageSize));
   const safePage = Math.min(page, pages - 1);
-  const slice = list.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
+  const slice = list.slice(safePage * pageSize, (safePage + 1) * pageSize);
   const rd = data?.riddles;
 
   const seg = (id: 'puzzles' | 'riddles', label: string) => (
@@ -182,17 +207,21 @@ export const SummaryView = ({
         setPage(0);
       }}
       aria-pressed={tab === id}
-      className={`h-[30px] flex-1 rounded-full text-[13.5px] font-extrabold ${tab === id ? 'gold' : 'text-[#c8d6ff]'}`}
+      className={`hit h-[30px] flex-1 rounded-full text-[13.5px] font-extrabold ${tab === id ? 'gold' : 'text-[#c8d6ff]'}`}
     >
       {label}
     </button>
   );
 
   return (
-    <div className="absolute inset-x-[26px] top-[62px] bottom-[16px] flex flex-col">
+    <div className="absolute inset-x-(--side) top-[21px] bottom-[16px] flex flex-col">
       <Heading
-        icon={<BarChart3 size={26} strokeWidth={1.8} />}
-        sub="Your times, streak and riddles"
+        icon={<Ico name="bars" size={32} />}
+        sub={
+          data
+            ? `Level ${data.run.level} · ${data.run.title}`
+            : 'Your times, streak and riddles'
+        }
       >
         My Summary
       </Heading>
@@ -213,10 +242,7 @@ export const SummaryView = ({
             <div className="panel mt-[8px] grid grid-cols-3 rounded-[16px] py-[7px]">
               {tab === 'puzzles' ? (
                 <>
-                  <Cell
-                    value={`${data.solvedCount}/${data.total}`}
-                    label="decoded"
-                  />
+                  <Cell value={String(data.solvedCount)} label="decoded" />
                   <Cell value={String(data.streak)} label="day streak" />
                   <Cell
                     value={
@@ -239,6 +265,30 @@ export const SummaryView = ({
                 </>
               )}
             </div>
+
+            {tab === 'puzzles' && (
+              <button
+                type="button"
+                onClick={toggleFlair}
+                role="switch"
+                aria-checked={flairOn}
+                className="hit panel mt-[8px] flex h-[36px] items-center gap-[8px] rounded-[16px] px-[10px] text-left"
+              >
+                <Avatar url={data.avatarUrl} size={24} />
+                <span className="min-w-0 flex-1 truncate text-[13.5px] font-bold">
+                  Wear my streak as flair
+                </span>
+                <span
+                  className={`flex h-[20px] w-[36px] shrink-0 items-center rounded-full p-[2px] transition-colors ${
+                    flairOn
+                      ? 'justify-end bg-[#f6c25a]'
+                      : 'justify-start bg-[rgba(120,140,190,0.4)]'
+                  }`}
+                >
+                  <span className="h-[16px] w-[16px] rounded-full bg-white" />
+                </span>
+              </button>
+            )}
 
             <div className="mt-[8px] flex flex-col gap-[7px]">
               {tab === 'puzzles' &&

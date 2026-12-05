@@ -1,16 +1,9 @@
-import {
-  Clipboard,
-  Image as ImageIcon,
-  MessageCircle,
-  Share2,
-  X,
-} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { toast } from '../toast';
 import { ToastHost } from '../ToastHost';
 import { buildShareCard, shareText, type ShareData } from '../share';
-import { copyText, DarkButton, GoldButton, openPost } from '../ui';
+import { copyText, DarkButton, GoldButton, Ico } from '../ui';
 
 type Card = { blob: Blob; url: string };
 
@@ -27,6 +20,8 @@ export const ShareSheet = ({
 }) => {
   const [card, setCard] = useState<Card | null>(null);
   const [failed, setFailed] = useState(false);
+  const [posting, setPosting] = useState(false);
+  const [posted, setPosted] = useState(false);
   const text = shareText(data, permalink);
   const canShare = typeof navigator.share === 'function';
   const canCopyImage =
@@ -91,6 +86,37 @@ export const ShareSheet = ({
     }
   };
 
+  // Real Reddit comment written as the player; if Reddit refuses, the result is copied instead.
+  const postToThread = async () => {
+    if (posting || posted) return;
+    setPosting(true);
+    try {
+      const r = await fetch('/api/share-comment', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ day: data.day }),
+      });
+      if (r.ok) {
+        setPosted(true);
+        toast('Posted to the thread', 'ok');
+      } else {
+        const j: { message?: string } = await r.json().catch(() => ({}));
+        if (r.status === 409) setPosted(true);
+        else await copyText(text);
+        toast(
+          r.status === 409
+            ? 'Already posted to the thread'
+            : `${j.message ?? 'Could not post'} Result copied instead.`,
+          r.status === 409 ? 'info' : 'error'
+        );
+      }
+    } catch {
+      toast('Network error', 'error');
+    } finally {
+      setPosting(false);
+    }
+  };
+
   return createPortal(
     <div
       className="fixed inset-0 z-[100] flex flex-col items-center overflow-y-auto bg-[rgba(2,4,14,0.96)] px-[18px] py-[14px]"
@@ -105,9 +131,9 @@ export const ShareSheet = ({
         type="button"
         onClick={onClose}
         aria-label="Close"
-        className="fixed top-[12px] right-[12px] z-10 flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[rgba(190,205,245,0.45)] bg-[rgba(20,32,72,0.85)] text-[#e8f0ff] active:scale-95"
+        className="fixed top-[12px] right-[12px] z-10 flex h-[40px] w-[40px] items-center justify-center rounded-full border border-[rgba(190,205,245,0.45)] bg-[rgba(20,32,72,0.85)] active:scale-95"
       >
-        <X size={22} />
+        <Ico name="x" size={24} />
       </button>
       <div
         className="my-auto flex w-full max-w-[420px] flex-col items-center gap-[12px] py-[44px]"
@@ -135,7 +161,7 @@ export const ShareSheet = ({
           {canShare && (
             <GoldButton
               onClick={() => void nativeShare()}
-              icon={<Share2 size={18} />}
+              icon={<Ico name="share" size={20} />}
               className="col-span-2 h-[44px] text-[18px]"
             >
               Share…
@@ -144,7 +170,7 @@ export const ShareSheet = ({
           {canCopyImage && (
             <DarkButton
               onClick={() => void copyImage()}
-              icon={<ImageIcon size={16} />}
+              icon={<Ico name="image" size={18} />}
               className="h-[38px] text-[14px]"
             >
               Copy image
@@ -152,17 +178,22 @@ export const ShareSheet = ({
           )}
           <DarkButton
             onClick={() => void copyText(text)}
-            icon={<Clipboard size={16} />}
+            icon={<Ico name="copy" size={18} />}
             className="h-[38px] text-[14px]"
           >
             Copy text
           </DarkButton>
           <DarkButton
-            onClick={() => openPost(permalink)}
-            icon={<MessageCircle size={16} />}
+            onClick={() => void postToThread()}
+            disabled={posting || posted}
+            icon={<Ico name="chat" size={18} />}
             className={`h-[38px] text-[14px] ${canCopyImage ? 'col-span-2' : ''}`}
           >
-            Post in comments
+            {posted
+              ? 'Posted to thread'
+              : posting
+                ? 'Posting…'
+                : 'Post as comment'}
           </DarkButton>
         </div>
       </div>

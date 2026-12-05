@@ -1,173 +1,241 @@
-import {
-  BarChart3,
-  BookOpen,
-  Crown,
-  HelpCircle,
-  Play as PlayIcon,
-  Snowflake,
-  Timer,
-} from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { DailyResponse } from '../../shared/api';
-import { GoldButton, Stat } from '../ui';
+import { useFit } from '../stage';
+import { GoldButton, Stat, Ico, UiImg } from '../ui';
 
+const CircleBtn = ({
+  label,
+  onClick,
+  className,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  className: string;
+  children: ReactNode;
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-label={label}
+    className={`tabbar absolute top-[10px] z-10 flex h-[44px] w-[44px] items-center justify-center rounded-full text-[#dbe6ff] active:scale-95 ${className}`}
+  >
+    {children}
+  </button>
+);
+
+const Tile = ({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: ReactNode;
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="panel flex h-[50px] flex-col items-center justify-center gap-[2px] rounded-[14px] text-[12.5px] font-bold text-[#eef3ff] transition-transform active:scale-95"
+  >
+    <span className="text-[#f6d98f]">{children}</span>
+    {label}
+  </button>
+);
+
+// Home is a launch pad: one big Play button, today's headline, and a short row of places to go.
 export const HomeView = ({
   daily,
   onPlay,
   onAtlas,
   onTimes,
-  onTop,
   onHelp,
   onSummary,
+  onTop,
+  onScribe,
 }: {
   daily: DailyResponse;
   onPlay: () => void;
   onAtlas: () => void;
   onTimes: () => void;
-  onTop: () => void;
   onHelp: () => void;
   onSummary: () => void;
+  onTop: () => void;
+  onScribe: () => void;
 }) => {
-  const link =
-    'dark-btn flex h-[36px] flex-1 items-center justify-center gap-[6px] rounded-full text-[13px] font-bold';
   const { frontier, allOpen } = daily;
-  const pct = allOpen
-    ? 100
-    : Math.min(
-        100,
-        Math.round((frontier.solves / Math.max(1, frontier.target)) * 100)
-      );
+  const narrow = useFit().w < 420; // phone width: wider content column, no tag on the riddle row
+  const pct = Math.min(
+    100,
+    Math.round((frontier.solves / Math.max(1, frontier.target)) * 100)
+  );
   return (
-    <div className="absolute inset-x-[28px] top-[10px] bottom-[16px] flex flex-col">
-      <button
-        type="button"
-        onClick={onHelp}
-        aria-label="How to play"
-        className="dark-btn absolute top-[2px] right-[-6px] z-10 flex h-[32px] w-[32px] items-center justify-center rounded-full"
-      >
-        <HelpCircle size={18} />
-      </button>
-      <img
+    <div
+      className={`absolute inset-0 flex flex-col pt-[2px] pb-[34px] px-(--side)`}
+    >
+      <CircleBtn label="My summary" onClick={onSummary} className="left-[12px]">
+        <Ico name="user" size={26} />
+      </CircleBtn>
+      <CircleBtn label="How to play" onClick={onHelp} className="right-[12px]">
+        <Ico name="help" size={26} />
+      </CircleBtn>
+
+      <UiImg
         src="/ui/plaque.webp"
         alt="GLYPH CIPHER"
-        className="rise mx-auto h-[108px] w-auto"
-        draggable={false}
+        className="rise mx-auto h-[82px] w-auto"
       />
 
       <div
-        className="plank rise mt-[6px] flex h-[96px] items-center justify-between px-[8px]"
+        className="plank rise -mx-[2px] mt-[0px] flex h-[88px] items-center justify-between px-[10px]"
         style={{ animationDelay: '90ms' }}
       >
-        <Snowflake size={26} strokeWidth={1.6} className="text-[#2a1b0c]" />
-        <div className="min-w-0 text-center text-[19px] leading-[1.25] font-extrabold whitespace-nowrap">
-          <div>Today: #{daily.day}</div>
-          <div>The {daily.name}</div>
+        <UiImg
+          src="/ui/flake-m.webp"
+          alt=""
+          className="h-[24px] w-[24px] shrink-0 object-contain"
+        />
+        <div className="flex min-w-0 flex-col items-center gap-[2px]">
+          <span className="rounded-full bg-[rgba(190,140,60,0.35)] px-[14px] py-[1px] text-[14.5px] leading-snug font-extrabold whitespace-nowrap">
+            Today: #{daily.day}
+          </span>
+          <span className="truncate text-[22px] leading-tight font-extrabold whitespace-nowrap">
+            The {daily.name}
+          </span>
         </div>
-        <Snowflake size={26} strokeWidth={1.6} className="text-[#2a1b0c]" />
+        <UiImg
+          src="/ui/flake-m.webp"
+          alt=""
+          className="h-[24px] w-[24px] shrink-0 object-contain"
+        />
+      </div>
+
+      <div className="min-h-[6px] flex-1" />
+
+      <div
+        className="rise grid grid-cols-2 gap-[16px]"
+        style={{ animationDelay: '170ms' }}
+      >
+        <button
+          type="button"
+          onClick={onTimes}
+          aria-label="Fastest times"
+          className="block w-full text-left transition-transform active:scale-[0.97]"
+        >
+          <Stat
+            icon={<Ico name="people" size={32} />}
+            className="h-[46px] w-full !justify-start !gap-[10px] px-[14px]"
+          >
+            <span className="flex flex-col leading-[1.05]">
+              <span className="text-[19px] font-extrabold">
+                {daily.decodedToday}
+              </span>
+              <span className="text-[12px] font-semibold whitespace-nowrap">
+                players solved
+              </span>
+            </span>
+          </Stat>
+        </button>
+        <button
+          type="button"
+          onClick={onSummary}
+          aria-label="My summary"
+          className="block w-full text-left transition-transform active:scale-[0.97]"
+        >
+          <Stat
+            icon={<Ico name="fire" size={32} />}
+            className="h-[46px] w-full !justify-start !gap-[10px] px-[14px]"
+          >
+            <span className="flex flex-col leading-[1.05]">
+              <span className="text-[12.5px] font-semibold">Streak</span>
+              <span className="text-[19px] font-extrabold whitespace-nowrap">
+                {daily.streak} {daily.streak === 1 ? 'day' : 'days'}
+              </span>
+            </span>
+          </Stat>
+        </button>
       </div>
 
       <div
-        className="rise mt-[14px] grid grid-cols-2 gap-[14px]"
-        style={{ animationDelay: '170ms' }}
+        className="rise mx-[1.5%] mt-[14px]"
+        style={{ animationDelay: '250ms' }}
       >
-        <Stat
-          icon={
-            <img
-              src="/ui/ico-people.webp"
-              alt=""
-              className="h-[34px] w-auto"
-              draggable={false}
-            />
-          }
-          className="h-[56px] !justify-start px-[14px]"
-        >
-          <span className="flex flex-col leading-tight">
-            <span className="text-[21px] font-extrabold">
-              {daily.decodedToday}
-            </span>
-            <span className="text-[12px] font-semibold whitespace-nowrap">
-              players solved
-            </span>
-          </span>
-        </Stat>
-        <Stat
-          icon={
-            <img
-              src="/ui/ico-fire.webp"
-              alt=""
-              className="h-[34px] w-auto"
-              draggable={false}
-            />
-          }
-          className="h-[56px] !justify-start px-[14px]"
-        >
-          <span className="flex flex-col leading-tight">
-            <span className="text-[13px] font-semibold">Streak</span>
-            <span className="text-[19px] font-extrabold">
-              {daily.streak} {daily.streak === 1 ? 'day' : 'days'}
-            </span>
-          </span>
-        </Stat>
-      </div>
-
-      <div className="rise mt-[14px]" style={{ animationDelay: '250ms' }}>
         <GoldButton
           onClick={onPlay}
-          icon={<PlayIcon size={22} className="fill-[#24160a]" />}
-          className="h-[52px] w-full text-[22px]"
+          icon={<Ico name="play" size={24} />}
+          className="h-[46px] w-full text-[20px]"
         >
           {daily.solved ? 'Review Today’s Puzzle' : 'Play Today’s Puzzle'}
         </GoldButton>
       </div>
 
       <div
-        className="rise mt-[12px] flex gap-[8px]"
-        style={{ animationDelay: '330ms' }}
+        className="rise mx-[1.5%] mt-[12px] grid grid-cols-4 gap-[8px]"
+        style={{ animationDelay: '300ms' }}
       >
-        <button type="button" onClick={onAtlas} className={link}>
-          <BookOpen size={15} /> Atlas
-        </button>
-        <button type="button" onClick={onTimes} className={link}>
-          <Timer size={15} /> Fastest
-        </button>
-        <button type="button" onClick={onTop} className={link}>
-          <Crown size={15} /> Scribes
-        </button>
-        <button type="button" onClick={onSummary} className={link}>
-          <BarChart3 size={15} /> Summary
-        </button>
+        <Tile label="Atlas" onClick={onAtlas}>
+          <Ico name="grid" size={24} />
+        </Tile>
+        <Tile label="Fastest" onClick={onTimes}>
+          <Ico name="timer" size={24} />
+        </Tile>
+        <Tile label="Scribes" onClick={onTop}>
+          <Ico name="crown" size={24} />
+        </Tile>
+        <Tile label="Summary" onClick={onSummary}>
+          <Ico name="bars" size={24} />
+        </Tile>
       </div>
 
-      <div
-        className="rise panel mt-auto rounded-[14px] px-[12px] py-[7px]"
-        style={{ animationDelay: '410ms' }}
+      <div className="min-h-[6px] flex-1" />
+
+      <button
+        type="button"
+        onClick={onScribe}
+        className="hit rise panel flex h-[36px] items-center gap-[12px] rounded-[16px] px-[14px] text-left transition-transform active:scale-[0.98]"
+        style={{ animationDelay: '340ms' }}
       >
-        <div className="flex items-center justify-between text-[12.5px] font-bold">
-          <span className="flex min-w-0 items-center gap-[6px]">
-            <img
-              src="/ui/crystal.webp"
-              alt=""
-              className="h-[22px] w-[22px] shrink-0"
-              draggable={false}
-            />
+        <Ico name="feather" size={28} />
+        <span className="flex-1 text-[15px] font-bold whitespace-nowrap">
+          Write a riddle
+        </span>
+        <span
+          className={`${narrow ? 'hidden' : ''} rounded-full border border-[rgba(246,194,90,0.45)] bg-[rgba(190,140,60,0.3)] px-[9px] py-[1px] text-[11.5px] font-bold text-[#f6d98f]`}
+        >
+          Players’ Pick
+        </span>
+        <Ico name="next" size={20} />
+      </button>
+
+      <button
+        type="button"
+        onClick={onAtlas}
+        aria-label="Open the Atlas"
+        className="rise panel mt-[14px] flex h-[50px] items-center gap-[10px] rounded-[16px] px-[12px] text-left transition-transform active:scale-[0.98]"
+        style={{ animationDelay: '380ms' }}
+      >
+        <UiImg
+          src="/ui/crystal.webp"
+          alt=""
+          className="h-[40px] w-[40px] shrink-0 object-contain"
+        />
+        <span className="flex min-w-0 flex-1 flex-col gap-[5px]">
+          <span className="flex items-center justify-between gap-[8px] text-[13px] font-bold">
             <span className="truncate">
               {allOpen
-                ? 'Every language is open'
+                ? 'Community goal today'
                 : `Next: ${daily.nextLanguage.name}`}
             </span>
+            <span className="shrink-0 text-[#ffd37a]">{`${frontier.solves}/${frontier.target} decoded`}</span>
           </span>
-          <span className="shrink-0 pl-[8px] text-[#ffd37a]">
-            {allOpen
-              ? 'Well played!'
-              : `${frontier.solves}/${frontier.target} decoded`}
+          <span className="h-[7px] overflow-hidden rounded-full bg-[rgba(120,140,190,0.3)]">
+            <span
+              className="block h-full rounded-full bg-gradient-to-r from-[#ffe08c] to-[#f6a93a] transition-[width] duration-700"
+              style={{ width: `${Math.max(3, pct)}%` }}
+            />
           </span>
-        </div>
-        <div className="mt-[5px] h-[6px] overflow-hidden rounded-full bg-[#1a2d60]">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-[#ffe08c] to-[#f6a93a] transition-[width] duration-700"
-            style={{ width: `${Math.max(3, pct)}%` }}
-          />
-        </div>
-      </div>
+        </span>
+      </button>
     </div>
   );
 };

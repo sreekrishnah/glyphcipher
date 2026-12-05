@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Glyph } from '../../shared/glyphs';
 import { GlyphTile } from '../glyph';
 import { Rays } from '../backdrop';
+import { UiImg } from '../ui';
 
 const STONES: Glyph[] = ['cat', 'run', 'not', 'sleep'];
 
@@ -37,12 +38,11 @@ export const SplashView = ({
           <GlyphTile key={g} glyph={g} size={58} delay={200 + i * 180} />
         ))}
       </div>
-      <img
+      <UiImg
         src="/ui/plaque.webp"
         alt="GLYPH CIPHER"
         className="drop-in relative mt-[4px] h-[128px] w-auto"
         style={{ animationDelay: '900ms' }}
-        draggable={false}
       />
       <p
         className="rise relative text-[16px] font-bold text-[#c8d6ff]"

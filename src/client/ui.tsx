@@ -1,6 +1,12 @@
 import { context, navigateTo } from '@devvit/web/client';
-import { ArrowLeft, CircleDot, House, Pencil, Trophy } from 'lucide-react';
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type ImgHTMLAttributes,
+  type ReactNode,
+} from 'react';
 import { toast } from './toast';
 
 export const BRAND = 'GLYPH CIPHER';
@@ -38,12 +44,55 @@ export const openPost = (permalink: string | null) => {
   else toast('Open the post comments to discuss!');
 };
 
+// Resilient image wrapper: retries transient proxy/CDN failures instead of staying stuck as a broken icon.
+const UiImgInner = ({
+  src,
+  alt = '',
+  draggable = false,
+  ...rest
+}: ImgHTMLAttributes<HTMLImageElement> & { src: string }) => {
+  const [attempt, setAttempt] = useState(0);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    },
+    []
+  );
+
+  return (
+    <img
+      key={attempt}
+      {...rest}
+      src={src}
+      alt={alt}
+      draggable={draggable}
+      onError={() => {
+        if (attempt < 3 && timerRef.current === null) {
+          timerRef.current = window.setTimeout(
+            () => {
+              timerRef.current = null;
+              setAttempt((a) => (a < 3 ? a + 1 : a));
+            },
+            220 * (attempt + 1)
+          );
+        }
+      }}
+    />
+  );
+};
+
+export const UiImg = (
+  props: ImgHTMLAttributes<HTMLImageElement> & { src: string }
+) => <UiImgInner key={props.src} {...props} />;
+
 export type Tab = 'decode' | 'scribe' | 'riddles';
 
-const TABS: { id: Tab; label: string; Icon: typeof Pencil }[] = [
-  { id: 'decode', label: 'Decode', Icon: CircleDot },
-  { id: 'scribe', label: 'Scribe', Icon: Pencil },
-  { id: 'riddles', label: 'Riddles', Icon: Trophy },
+const TABS: { id: Tab; label: string; ico: IcoName }[] = [
+  { id: 'decode', label: 'Decode', ico: 'circle' },
+  { id: 'scribe', label: 'Scribe', ico: 'pencil' },
+  { id: 'riddles', label: 'Riddles', ico: 'crown' },
 ];
 
 export const TabBar = ({
@@ -62,16 +111,16 @@ export const TabBar = ({
       type="button"
       onClick={onHome}
       aria-label="Home"
-      className="tabbar absolute top-[14px] left-[16px] flex h-[38px] w-[38px] items-center justify-center rounded-full text-[#f6d98f] active:scale-95"
+      className="tabbar absolute top-[10px] left-[12px] flex h-[44px] w-[44px] items-center justify-center rounded-full active:scale-95"
     >
-      <House size={18} strokeWidth={2.2} />
+      <Ico name="home" size={26} />
     </button>
     {!homeOnly && (
       <nav
         aria-label="Primary"
-        className="tabbar absolute top-[14px] right-[16px] left-[62px] flex h-[38px] items-center rounded-full p-[3px]"
+        className="tabbar absolute top-[9px] right-[12px] left-[62px] flex h-[46px] items-center rounded-full p-[2px]"
       >
-        {TABS.map(({ id, label, Icon }) => {
+        {TABS.map(({ id, label, ico }) => {
           const on = active === id;
           return (
             <button
@@ -79,13 +128,13 @@ export const TabBar = ({
               type="button"
               onClick={() => onSelect(id)}
               aria-current={on ? 'page' : undefined}
-              className={`flex h-full flex-1 items-center justify-center gap-[7px] rounded-full text-[15px] font-bold ${
+              className={`flex h-full flex-1 items-center justify-center gap-[6px] rounded-full text-[15px] font-bold ${
                 on
                   ? 'gold !border-0 !shadow-[0_0_14px_rgba(255,190,70,0.55),inset_0_1px_0_rgba(255,255,255,0.7)]'
                   : 'text-[#eef3ff]'
               }`}
             >
-              <Icon size={17} strokeWidth={2.2} />
+              <Ico name={ico} size={22} />
               {label}
             </button>
           );
@@ -96,43 +145,12 @@ export const TabBar = ({
 );
 
 export const Laurel = ({ flip = false }: { flip?: boolean }) => (
-  <svg
-    width="24"
-    height="36"
-    viewBox="0 0 26 36"
-    aria-hidden="true"
-    style={{
-      transform: flip ? 'scaleX(-1)' : undefined,
-      filter: 'drop-shadow(0 0 4px rgba(255,190,70,0.45))',
-    }}
-  >
-    <path
-      d="M14 34 C7 26 6 14 10 3"
-      stroke="#f2b84b"
-      strokeWidth="1.7"
-      fill="none"
-      strokeLinecap="round"
-    />
-    {[
-      [8, 28, -45],
-      [7, 21, -38],
-      [8, 14, -28],
-      [10, 8, -15],
-      [16, 27, 40],
-      [16, 20, 34],
-      [14, 13, 24],
-    ].map(([cx, cy, r], i) => (
-      <ellipse
-        key={i}
-        cx={cx}
-        cy={cy}
-        rx="4.4"
-        ry="2"
-        fill="#f6c25a"
-        transform={`rotate(${r} ${cx} ${cy})`}
-      />
-    ))}
-  </svg>
+  <UiImg
+    src={`/ui/laurel-${flip ? 'r' : 'l'}.webp`}
+    alt=""
+    height={40}
+    className="h-[40px] w-auto shrink-0"
+  />
 );
 
 export const Wordmark = ({
@@ -166,7 +184,7 @@ export const Heading = ({
   sub?: ReactNode;
 }) => (
   <div className="flex flex-col items-center text-center">
-    <div className="flex items-center gap-[10px] text-[#f6c25a]">
+    <div className="flex min-h-[34px] items-center gap-[10px] text-[#f6c25a]">
       {icon}
       <h2 className="title-cream text-[27px] leading-tight font-extrabold">
         {children}
@@ -180,14 +198,68 @@ export const Heading = ({
   </div>
 );
 
+export type IcoName =
+  | 'alert'
+  | 'back'
+  | 'bars'
+  | 'bulb'
+  | 'chat'
+  | 'check'
+  | 'circle'
+  | 'copy'
+  | 'crown'
+  | 'eye'
+  | 'feather'
+  | 'fire'
+  | 'flag'
+  | 'grid'
+  | 'heart'
+  | 'help'
+  | 'home'
+  | 'image'
+  | 'infinity'
+  | 'info'
+  | 'next'
+  | 'no'
+  | 'pencil'
+  | 'people'
+  | 'play'
+  | 'prev'
+  | 'ring'
+  | 'send'
+  | 'share'
+  | 'star'
+  | 'timer'
+  | 'trash'
+  | 'user'
+  | 'x';
+
+export const Ico = ({
+  name,
+  size = 24,
+  className = '',
+}: {
+  name: IcoName;
+  size?: number;
+  className?: string;
+}) => (
+  <UiImg
+    src={`/ui/ico-${name}.webp`}
+    alt=""
+    width={size}
+    height={size}
+    className={`shrink-0 object-contain ${className}`}
+  />
+);
+
 export const BackButton = ({ onClick }: { onClick: () => void }) => (
   <button
     type="button"
     onClick={onClick}
     aria-label="Back"
-    className="absolute z-20 top-[18px] left-[18px] flex h-[40px] w-[44px] items-center justify-center rounded-[16px] border border-[rgba(190,205,245,0.3)] bg-[rgba(14,24,56,0.7)] text-[#f6d98f] active:scale-95"
+    className="absolute top-[16px] left-[14px] z-20 flex h-[44px] w-[44px] items-center justify-center rounded-full border border-[rgba(190,205,245,0.3)] bg-[rgba(14,24,56,0.7)] active:scale-95"
   >
-    <ArrowLeft size={22} strokeWidth={2.2} />
+    <Ico name="back" size={26} />
   </button>
 );
 
@@ -247,3 +319,26 @@ export const Stat = ({
     {children}
   </div>
 );
+
+// Snoovatar (or nothing): hides itself if the image cannot load in this webview.
+export const Avatar = ({
+  url,
+  size = 30,
+}: {
+  url: string | null;
+  size?: number;
+}) => {
+  const [failed, setFailed] = useState(false);
+  if (!url || failed) return null;
+  return (
+    <img
+      src={url}
+      alt=""
+      width={size}
+      height={size}
+      draggable={false}
+      onError={() => setFailed(true)}
+      className="shrink-0 rounded-full border border-[rgba(246,194,90,0.6)] bg-[rgba(14,24,56,0.7)] object-cover"
+    />
+  );
+};

@@ -1,12 +1,4 @@
 import { toast } from '../toast';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Feather,
-  Send,
-  Trash2,
-  X,
-} from 'lucide-react';
 import { useState } from 'react';
 import {
   ALL_GLYPHS,
@@ -18,9 +10,26 @@ import type { RiddleCard } from '../../shared/api';
 import { StoneCrest } from '../backdrop';
 import { GlyphRow, GlyphTile, STONE_RATIO } from '../glyph';
 import { useFit } from '../stage';
-import { DarkButton, GoldButton, Heading } from '../ui';
+import { DarkButton, GoldButton, Heading, Ico, UiImg } from '../ui';
 
 const PAGE = 4;
+
+// Writing riddles reveals a language's rules and meanings, so it opens once the day's puzzle is decoded.
+export const ScribeGate = ({ onPlay }: { onPlay: () => void }) => (
+  <div className="absolute inset-x-(--side) top-[70px] bottom-[20px] flex flex-col items-center justify-center gap-[14px] text-center">
+    <UiImg src="/ui/lock.webp" alt="" className="h-[64px] w-auto" />
+    <h2 className="title-cream text-[24px] leading-tight font-extrabold">
+      Riddles open after you decode
+    </h2>
+    <p className="text-[15px] leading-snug font-semibold text-[#c8d6ff]">
+      Solve today’s puzzle first, then write your own glyph sentence for the
+      community.
+    </p>
+    <GoldButton onClick={onPlay} className="h-[46px] px-[28px] text-[18px]">
+      Play Today’s Puzzle
+    </GoldButton>
+  </div>
+);
 
 export const ScribeView = ({
   day,
@@ -112,7 +121,7 @@ export const ScribeView = ({
       ],
     ];
     return (
-      <div className="absolute inset-x-[26px] top-[56px] bottom-[14px] flex flex-col">
+      <div className="absolute inset-x-(--side) top-[56px] bottom-[14px] flex flex-col">
         <div className="-mb-[16px]">
           <StoneCrest quill />
         </div>
@@ -120,11 +129,10 @@ export const ScribeView = ({
           className="drop-in -mt-[14px] flex justify-center"
           style={{ animationDelay: '500ms' }}
         >
-          <img
+          <UiImg
             src="/ui/ribbon-published.webp"
             alt="Riddle Published!"
             className="h-[70px] w-auto"
-            draggable={false}
           />
         </div>
         <p className="mt-[8px] text-center text-[14.5px] leading-snug font-semibold text-[#eef3ff]">
@@ -156,7 +164,7 @@ export const ScribeView = ({
           <DarkButton
             onClick={handleDelete}
             disabled={deleting}
-            icon={<Trash2 size={16} />}
+            icon={<Ico name="trash" size={20} />}
             className="h-[44px] w-[112px] text-[15px]"
           >
             {deleting ? '…' : 'Delete'}
@@ -180,9 +188,9 @@ export const ScribeView = ({
   }[state];
 
   return (
-    <div className="absolute inset-x-[26px] top-[62px] bottom-[14px] flex flex-col">
+    <div className="absolute inset-x-(--side) top-[62px] bottom-[14px] flex flex-col">
       <Heading
-        icon={<Feather size={26} strokeWidth={1.8} />}
+        icon={<Ico name="feather" size={28} />}
         sub={`Write a sentence in ${languageName}`}
       >
         Become a Scribe
@@ -210,9 +218,9 @@ export const ScribeView = ({
             type="button"
             onClick={() => setDraft([])}
             aria-label="Clear glyphs"
-            className="flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full border border-[rgba(190,205,245,0.4)] text-[#e8f0ff]"
+            className="hit flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full border border-[rgba(190,205,245,0.4)] text-[#e8f0ff]"
           >
-            <X size={16} />
+            <Ico name="x" size={16} />
           </button>
         )}
       </div>
@@ -232,9 +240,9 @@ export const ScribeView = ({
           type="button"
           aria-label="Previous glyphs"
           onClick={() => setPage((p) => (p - 1 + pages) % pages)}
-          className="text-[#f6d98f]"
+          className="hit flex items-center justify-center"
         >
-          <ChevronLeft size={24} />
+          <Ico name="prev" size={24} />
         </button>
         <div className="flex gap-[6px]">
           {shown.map((g) => (
@@ -254,9 +262,9 @@ export const ScribeView = ({
           type="button"
           aria-label="Next glyphs"
           onClick={() => setPage((p) => (p + 1) % pages)}
-          className="text-[#f6d98f]"
+          className="hit flex items-center justify-center"
         >
-          <ChevronRight size={24} />
+          <Ico name="next" size={24} />
         </button>
       </div>
       <div className="mt-[6px] flex justify-center gap-[6px]">
@@ -285,7 +293,7 @@ export const ScribeView = ({
       <GoldButton
         onClick={publish}
         disabled={!parsedMeaning || publishing}
-        icon={<Send size={20} />}
+        icon={<Ico name="send" size={22} />}
         className="mt-auto h-[48px] w-full text-[21px] disabled:opacity-60"
       >
         {publishing ? 'Publishing…' : 'Publish Riddle'}
