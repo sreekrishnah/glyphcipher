@@ -4,6 +4,7 @@ import type {
   RiddleCard,
   ScribeLeaderboardEntry,
 } from '../../shared/api';
+import { topLiked } from '../../shared/rules';
 import {
   ALL_GLYPHS,
   buildChoices,
@@ -23,6 +24,7 @@ const SCRIBES_LEADERBOARD_KEY = 'scribes:leaderboard';
 const riddleKey = (id: string) => `riddle:${id}`;
 const riddleAttemptsKey = (id: string) => `riddle:attempts:${id}`;
 const riddleReportsKey = (id: string) => `riddle:reports:${id}`;
+const riddleLikesKey = (id: string) => `riddle:likes:${id}`;
 const scribeStatsKey = (authorId: string) => `scribes:stats:${authorId}`;
 
 const isGlyph = (v: unknown): v is Glyph =>
@@ -70,12 +72,18 @@ const hashSeed = (id: string): number => {
 const computeScribeScore = (
   published: number,
   solves: number,
-  attempts: number
+  attempts: number,
+  likes: number
 ): number => {
   const rate = attempts > 0 ? solves / attempts : 0;
   const clarityBonus = Math.round(rate * Math.min(attempts, 10) * 2);
   // publishing points are capped so spamming riddles cannot climb the board; solves do the work
-  return Math.max(0, Math.min(published, 5) * 5 + solves * 10 + clarityBonus);
+  // likes are capped too: alt accounts cannot buy the board
+  const likePoints = Math.min(likes, 10) * 3;
+  return Math.max(
+    0,
+    Math.min(published, 5) * 5 + solves * 10 + clarityBonus + likePoints
+  );
 };
 
 const updateScribeStats = async (
@@ -83,7 +91,8 @@ const updateScribeStats = async (
   authorName: string,
   deltaPublished: number,
   deltaSolves: number,
-  deltaAttempts: number
+  deltaAttempts: number,
+  deltaLikes = 0
 ) => {
   const key = scribeStatsKey(authorId);
   const existing = await redis.hGetAll(key);
@@ -93,13 +102,15 @@ const updateScribeStats = async (
   );
   const solves = Math.max(0, Number(existing.solves ?? 0) + deltaSolves);
   const attempts = Math.max(0, Number(existing.attempts ?? 0) + deltaAttempts);
-  const score = computeScribeScore(published, solves, attempts);
+  const likes = Math.max(0, Number(existing.likes ?? 0) + deltaLikes);
+  const score = computeScribeScore(published, solves, attempts, likes);
 
   await redis.hSet(key, {
     username: authorName,
     published: String(published),
     solves: String(solves),
     attempts: String(attempts),
+    likes: String(likes),
     score: String(score),
   });
   await redis.zAdd(SCRIBES_LEADERBOARD_KEY, { member: authorId, score });
@@ -226,9 +237,10 @@ const hydrateRiddle = async (
   id: string,
   viewerId: string
 ): Promise<RiddleCard | null> => {
-  const [data, priorAttempt] = await Promise.all([
+  const [data, priorAttempt, myLike] = await Promise.all([
     redis.hGetAll(riddleKey(id)),
     redis.hGet(riddleAttemptsKey(id), viewerId),
+    redis.hGet(riddleLikesKey(id), viewerId),
   ]);
   if (!data.id || data.hidden === '1') return null;
 
@@ -254,6 +266,8 @@ const hydrateRiddle = async (
     attempts,
     solves,
     solveRate: attempts > 0 ? Math.round((solves / attempts) * 100) : null,
+    likes: Number(data.likes ?? 0),
+    likedByMe: myLike === '1',
     userAttempted,
     userSolved,
     correctChoice: userAttempted || isMine ? (data.meaning ?? null) : null,
@@ -348,6 +362,7 @@ export const createRiddle = async (
     choices: JSON.stringify(choices),
     attempts: '0',
     solves: '0',
+    likes: '0',
     reports: '0',
     hidden: '0',
     isSeeded: '0',
@@ -396,11 +411,19 @@ export const attemptRiddle = async (
   }
 
   const correct = choice === data.meaning;
+  // claim the attempt atomically: a double tap (or two tabs) must not count twice or pay the author twice
+  if (!(await redis.hSetNX(attemptsKey, userId, correct ? '1' : '0'))) {
+    const again = await hydrateRiddle(riddleId, userId);
+    if (!again) return { ok: false, code: 404, message: 'Riddle not found.' };
+    return {
+      ok: true,
+      riddle: again,
+      correct: (await redis.hGet(attemptsKey, userId)) === '1',
+    };
+  }
   // independent writes run together; the starter riddles are not tied to a ranked scribe
   await Promise.all([
-    redis
-      .hSet(attemptsKey, { [userId]: correct ? '1' : '0' })
-      .then(() => redis.expire(attemptsKey, RIDDLE_TTL_SECONDS)),
+    redis.expire(attemptsKey, RIDDLE_TTL_SECONDS),
     redis.hIncrBy(riddleKey(riddleId), 'attempts', 1),
     correct ? redis.hIncrBy(riddleKey(riddleId), 'solves', 1) : null,
     data.authorId && data.isSeeded !== '1'
@@ -419,6 +442,58 @@ export const attemptRiddle = async (
   return { ok: true, riddle: hydrated, correct };
 };
 
+// Toggle a like. Authors cannot like their own riddle; starter riddles take likes but score nobody.
+export const likeRiddle = async (
+  riddleId: string,
+  userId: string
+): Promise<
+  | { ok: true; likes: number; likedByMe: boolean }
+  | { ok: false; code: 400 | 404; message: string }
+> => {
+  const data = await redis.hGetAll(riddleKey(riddleId));
+  if (!data.id || data.hidden === '1') {
+    return { ok: false, code: 404, message: 'Riddle not found.' };
+  }
+  if (data.authorId === userId) {
+    return {
+      ok: false,
+      code: 400,
+      message: 'You cannot like your own riddle.',
+    };
+  }
+  const key = riddleLikesKey(riddleId);
+  const liked = (await redis.hGet(key, userId)) === '1';
+  // only the request that really flips the like moves the counter, so double taps cannot drift it
+  let delta: number;
+  if (liked) {
+    delta = (await redis.hDel(key, [userId])) > 0 ? -1 : 0;
+  } else {
+    delta = (await redis.hSetNX(key, userId, '1')) ? 1 : 0;
+    if (delta) await redis.expire(key, RIDDLE_TTL_SECONDS);
+  }
+  const likes = Math.max(
+    0,
+    delta === 0
+      ? Number(data.likes ?? 0)
+      : await redis.hIncrBy(riddleKey(riddleId), 'likes', delta)
+  );
+  if (delta !== 0 && data.authorId && data.isSeeded !== '1') {
+    await updateScribeStats(
+      data.authorId,
+      data.authorName ?? 'scribe',
+      0,
+      0,
+      0,
+      delta
+    );
+  }
+  return { ok: true, likes, likedByMe: delta === 0 ? liked : delta === 1 };
+};
+
+// Riddle of the day: the most-liked community riddle among the latest 25 (null until someone has a like).
+export const topRiddle = async (): Promise<RiddleCard | null> =>
+  topLiked(await listRiddles('', 25));
+
 export const reportRiddle = async (
   riddleId: string,
   userId: string
@@ -427,12 +502,10 @@ export const reportRiddle = async (
   if (!data.id) return null;
 
   const repKey = riddleReportsKey(riddleId);
-  const prior = await redis.hGet(repKey, userId);
-  if (prior === '1') {
+  // one report per account, claimed atomically so parallel calls cannot reach the hide threshold alone
+  if (!(await redis.hSetNX(repKey, userId, '1'))) {
     return { reported: true, hidden: data.hidden === '1' };
   }
-
-  await redis.hSet(repKey, { [userId]: '1' });
   await redis.expire(repKey, RIDDLE_TTL_SECONDS);
   const totalReports = await redis.hIncrBy(riddleKey(riddleId), 'reports', 1);
   const shouldHide =
@@ -464,7 +537,15 @@ export const deleteRiddle = async (
   await redis.del(riddleKey(riddleId));
   await redis.del(riddleAttemptsKey(riddleId));
   await redis.del(riddleReportsKey(riddleId));
-  await updateScribeStats(userId, data.authorName ?? 'scribe', -1, 0, 0);
+  await redis.del(riddleLikesKey(riddleId));
+  await updateScribeStats(
+    userId,
+    data.authorName ?? 'scribe',
+    -1,
+    0,
+    0,
+    -Number(data.likes ?? 0)
+  );
 
   return { ok: true };
 };

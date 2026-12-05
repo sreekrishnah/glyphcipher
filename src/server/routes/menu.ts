@@ -2,17 +2,23 @@ import { Hono } from 'hono';
 import type { UiResponse } from '@devvit/web/shared';
 import { context, redis } from '@devvit/web/server';
 import { SPECS } from '../../shared/glyphs';
-import { createPost } from '../core/post';
+import { ensureDailyPost } from '../core/post';
 import { resetUserProgress } from '../core/reset';
 
 export const menu = new Hono();
 
 menu.post('/post-create', async (c) => {
   try {
-    const post = await createPost();
+    // one post per day: reuse today's if it exists instead of orphaning its live board
+    const { postId } = await ensureDailyPost();
+    if (!postId)
+      return c.json<UiResponse>(
+        { showToast: 'Today post is being created, try again in a minute' },
+        200
+      );
     return c.json<UiResponse>(
       {
-        navigateTo: `https://reddit.com/r/${context.subredditName}/comments/${post.id}`,
+        navigateTo: `https://reddit.com/r/${context.subredditName}/comments/${postId}`,
       },
       200
     );

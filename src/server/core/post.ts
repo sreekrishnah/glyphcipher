@@ -1,7 +1,9 @@
 import { context, reddit, redis } from '@devvit/web/server';
 import { dayNumber, specForDay } from '../../shared/glyphs';
+import { claim } from './game';
+import { flairDailyPost } from './flair';
 
-const postDayKey = (day: number) => `post:day:${day}`;
+export const postDayKey = (day: number) => `post:day:${day}`;
 const postMetaKey = (postId: string) => `post:meta:${postId}`;
 
 const HOW_IT_WORKS_COMMENT = [
@@ -55,6 +57,8 @@ export const createPost = async () => {
     console.warn('Could not post/sticky intro comment:', err);
   }
 
+  await flairDailyPost(post.id);
+
   return post;
 };
 
@@ -62,8 +66,16 @@ export const ensureDailyPost = async () => {
   const day = dayNumber();
   const existing = await redis.get(postDayKey(day));
   if (existing) return { created: false, postId: existing, day };
-  const post = await createPost();
-  return { created: true, postId: post.id, day };
+  // nx lock: the install trigger, the cron and the board job can race; only one of them posts
+  const lock = await claim(`post:lock:${day}`, 60);
+  if (!lock) return { created: false, postId: '', day };
+  try {
+    const post = await createPost();
+    return { created: true, postId: post.id, day };
+  } catch (err) {
+    await redis.del(`post:lock:${day}`);
+    throw err;
+  }
 };
 
 export const cleanupPost = async (postId: string) => {
