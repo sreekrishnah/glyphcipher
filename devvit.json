@@ -27,20 +27,6 @@
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-create"
-      },
-      {
-        "label": "Glyph Cipher: reset my progress (testing)",
-        "description": "Clear your solves, streak and riddle answers to replay the flow",
-        "location": "subreddit",
-        "forUserType": "moderator",
-        "endpoint": "/internal/menu/reset-progress"
-      },
-      {
-        "label": "Glyph Cipher: unlock next language (testing)",
-        "description": "Fill the community goal so the next language opens (dev subreddits only)",
-        "location": "subreddit",
-        "forUserType": "moderator",
-        "endpoint": "/internal/menu/unlock-next"
       }
     ]
   },
@@ -53,12 +39,19 @@
       "daily-post": {
         "endpoint": "/internal/cron/daily-post",
         "cron": "0 0 * * *"
+      },
+      "update-board": {
+        "endpoint": "/internal/cron/update-board",
+        "cron": "*/15 * * * *"
       }
     }
   },
   "permissions": {
     "redis": true,
-    "reddit": true
+    "reddit": {
+      "enable": true,
+      "asUser": ["SUBMIT_COMMENT"]
+    }
   },
   "dev": {
     "subreddit": "glyphcipher_dev"
