@@ -1,0 +1,69 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "glyphcipher",
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "inline": true,
+        "entry": "splash.html",
+        "height": "tall",
+        "styles": {
+          "backgroundColor": "#081024ff",
+          "backgroundColorDark": "#081024ff"
+        }
+      }
+    }
+  },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Create a new post",
+        "description": "Create today's Glyph Cipher post",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/post-create"
+      },
+      {
+        "label": "Glyph Cipher: reset my progress (testing)",
+        "description": "Clear your solves, streak and riddle answers to replay the flow",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/reset-progress"
+      },
+      {
+        "label": "Glyph Cipher: unlock next language (testing)",
+        "description": "Fill the community goal so the next language opens (dev subreddits only)",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/unlock-next"
+      }
+    ]
+  },
+  "triggers": {
+    "onAppInstall": "/internal/triggers/on-app-install",
+    "onPostDelete": "/internal/triggers/on-post-delete"
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-post": {
+        "endpoint": "/internal/cron/daily-post",
+        "cron": "0 0 * * *"
+      }
+    }
+  },
+  "permissions": {
+    "redis": true,
+    "reddit": true
+  },
+  "dev": {
+    "subreddit": "glyphcipher_dev"
+  },
+  "marketingAssets": {
+    "icon": "assets/icon.png"
+  }
+}
