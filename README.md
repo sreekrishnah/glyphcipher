@@ -71,9 +71,3 @@ npm run test:types && npm run lint && npm run test:unit && npm run build
 ```
 
 The routes `/internal/menu/reset-progress` and `/internal/menu/unlock-next` are testing helpers (`*_dev` subreddits only). They are not listed in `devvit.json` so the submitted app shows no testing menus; to use them locally, add two `menu.items` entries (location `subreddit`, `forUserType` `moderator`) pointing at those endpoints.
-
-## Known limits
-
-- Answer space is small (48 meanings); fairness comes from the time/wrong/hint penalties, not secrecy.
-- **Live Reddit behaviour is checked by reading, not by running.** `src/server/routes/api.test.ts` drives the real Hono routes and core modules against an in-memory fake of Redis and Reddit (gating, scoring, streaks, likes, share comment, flair, the live board, daily-post races, server-judged Cipher Run). Beyond that, `devvit.json` was validated against the official schema, every Redis and Reddit call was checked against the installed Devvit 0.15.4 types and the Devvit docs, and once-only locks use `hSetNX` + `expire` because the result of `set nx` on an existing key is not documented. Not proven without a playtest: scheduler firing, the stickied board comment (needs mod rights), flair rights, snoovatar loading in the webview, and the as-user comment, which unapproved playtest apps post from the app account (see `PLAYTEST.md`).
-- Daily answers are checked on the server, but the grammar engine ships to the browser, so a bot could solve dailies and Runs locally; times are an honour system, which is why Run has no public board.
