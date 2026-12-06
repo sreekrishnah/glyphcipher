@@ -9,6 +9,7 @@ import { ALL_GLYPHS, specForDay, type Glyph } from '../../shared/glyphs';
 import { Celebrate } from '../Celebrate';
 import { GlyphRow, GlyphTile, STONE_RATIO } from '../glyph';
 import { useFit } from '../stage';
+import { sfx } from '../sound';
 import { toast } from '../toast';
 import { DarkButton, GoldButton, Laurel, Ico, UiImg } from '../ui';
 
@@ -76,6 +77,7 @@ const Round = ({
       setTimeout(onNext, s.leveledUp ? 2100 : 1200);
     } else {
       setPhase('lost');
+      if (why !== 'Time’s up') sfx('wrong'); // time-up has its own cue
       setMsg(`${why} · combo reset`);
     }
   };
@@ -84,11 +86,18 @@ const Round = ({
   useEffect(() => {
     if (phase !== 'play') return;
     startedAt.current = Date.now();
+    let lastTick = -1;
     const id = setInterval(() => {
       const l = total - (Date.now() - startedAt.current);
       setLeft(Math.max(0, l));
+      const s = Math.ceil(l / 1000);
+      if (s > 0 && s <= 5 && s !== lastTick) {
+        lastTick = s;
+        sfx('tick');
+      }
       if (l <= 0) {
         clearInterval(id);
+        sfx('timeup');
         void submit({ glyphs: [], pick: -1 }, 'Time’s up');
       }
     }, 100);

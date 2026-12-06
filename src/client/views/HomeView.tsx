@@ -8,9 +8,12 @@ import {
   Play as PlayIcon,
   Timer,
   User,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { DailyResponse } from '../../shared/api';
+import { setSound, useSound } from '../sound';
 import { useFit } from '../stage';
 import { GoldButton, Stat, Ico, UiImg } from '../ui';
 
@@ -74,6 +77,7 @@ export const HomeView = ({
   onTop: () => void;
   onScribe: () => void;
 }) => {
+  const soundOn = useSound();
   const { frontier, allOpen } = daily;
   const narrow = useFit().w < 420; // phone width: wider content column, no tag on the riddle row
   const pct = Math.min(
@@ -90,6 +94,21 @@ export const HomeView = ({
       <CircleBtn label="How to play" onClick={onHelp} className="right-[12px]">
         <CircleHelp size={19} strokeWidth={2} />
       </CircleBtn>
+      <button
+        type="button"
+        onClick={() => setSound(!soundOn)}
+        aria-label={
+          soundOn ? 'Sound on, tap to mute' : 'Sound off, tap to turn on'
+        }
+        aria-pressed={soundOn}
+        className="absolute top-[56px] right-[12px] z-10 flex h-[40px] w-[40px] items-center justify-center text-[#f6d98f] active:scale-95"
+      >
+        {soundOn ? (
+          <Volume2 size={18} strokeWidth={2} />
+        ) : (
+          <VolumeX size={18} strokeWidth={2} />
+        )}
+      </button>
 
       <UiImg
         src="/ui/plaque.webp"

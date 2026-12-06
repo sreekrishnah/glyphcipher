@@ -8,6 +8,7 @@ import {
   type ImgHTMLAttributes,
   type ReactNode,
 } from 'react';
+import { sfx } from './sound';
 import { toast } from './toast';
 
 export const BRAND = 'GLYPH CIPHER';
@@ -110,7 +111,10 @@ export const TabBar = ({
   <>
     <button
       type="button"
-      onClick={onHome}
+      onClick={() => {
+        sfx('nav');
+        onHome();
+      }}
       aria-label="Home"
       className="tabbar absolute top-[10px] left-[12px] flex h-[44px] w-[44px] items-center justify-center rounded-full text-[#f6d98f] active:scale-95"
     >
@@ -127,7 +131,10 @@ export const TabBar = ({
             <button
               key={id}
               type="button"
-              onClick={() => onSelect(id)}
+              onClick={() => {
+                sfx('nav');
+                onSelect(id);
+              }}
               aria-current={on ? 'page' : undefined}
               className={`flex h-full flex-1 items-center justify-center gap-[6px] rounded-full text-[15px] font-bold ${
                 on
@@ -256,7 +263,10 @@ export const Ico = ({
 export const BackButton = ({ onClick }: { onClick: () => void }) => (
   <button
     type="button"
-    onClick={onClick}
+    onClick={() => {
+      sfx('nav');
+      onClick();
+    }}
     aria-label="Back"
     className="absolute top-[16px] left-[14px] z-20 flex h-[44px] w-[44px] items-center justify-center rounded-full border border-[rgba(190,205,245,0.3)] bg-[rgba(14,24,56,0.7)] text-[#f6d98f] active:scale-95"
   >

@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight, Send, Trash2, X } from 'lucide-react';
+import { sfx } from '../sound';
 import { toast } from '../toast';
 import { useState } from 'react';
 import {
@@ -81,6 +82,7 @@ export const ScribeView = ({
         return;
       }
       setPublished(data.riddle);
+      sfx('publish');
       setDraft([]);
       onPublished(data.riddle);
     } catch {

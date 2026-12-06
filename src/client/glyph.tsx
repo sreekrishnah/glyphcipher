@@ -1,4 +1,5 @@
 import type { Glyph } from '../shared/glyphs';
+import { sfx } from './sound';
 import { UiImg } from './ui';
 
 // Glyph art: glow-on-black WebPs, blended with `screen` so only the amber glow shows on the stone.
@@ -45,7 +46,10 @@ export const GlyphTile = ({
   return onClick ? (
     <button
       type="button"
-      onClick={onClick}
+      onClick={() => {
+        sfx('tap');
+        onClick();
+      }}
       aria-label={label ?? glyph}
       style={style}
       className={`${cls} active:scale-95`}

@@ -16,6 +16,7 @@ import { Celebrate } from '../Celebrate';
 import { useFit } from '../stage';
 import { GlyphRow } from '../glyph';
 import type { ShareData } from '../share';
+import { sfx } from '../sound';
 import { DarkButton, fmtTime, GoldButton, Stat, Ico, UiImg } from '../ui';
 import { ShareSheet } from './ShareSheet';
 
@@ -259,6 +260,7 @@ export const DecodeView = ({
         const rightCount = Object.values(data.hits).filter(Boolean).length;
         setStatusMessage(`Not yet — ${rightCount}/4 parts right.`);
         setShake((n) => n + 1);
+        sfx('wrong');
       }
     } catch {
       setStatusMessage('Connection error. Try again.');
@@ -285,6 +287,7 @@ export const DecodeView = ({
       if (data.rule && !hints.includes(data.rule))
         setHints((prev) => [...prev, data.rule]);
       setStatusMessage(`Hint: ${data.rule}`);
+      sfx('hint');
     } finally {
       setHintLoading(false);
     }

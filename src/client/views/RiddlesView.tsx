@@ -11,6 +11,7 @@ import type { RiddleCard } from '../../shared/api';
 import { GlyphRow } from '../glyph';
 import { topLiked } from '../../shared/rules';
 import { Celebrate } from '../Celebrate';
+import { sfx } from '../sound';
 import { toast } from '../toast';
 import { DarkButton, GoldButton, Heading, Ico } from '../ui';
 
@@ -108,11 +109,13 @@ export const RiddlesView = ({
     }
     onUpdated(data.riddle);
     if (data.correct) setCheer((n) => n + 1);
+    else sfx('wrong');
   };
 
   const handleLike = async () => {
     if (busy || card.isMine) return;
     const before = card;
+    if (!card.likedByMe) sfx('like');
     // optimistic: flip the heart now, roll back if the server refuses
     onUpdated({
       ...card,

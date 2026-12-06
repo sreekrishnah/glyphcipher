@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { sfx } from './sound';
 
 const COLORS = [
   '#ffd37a',
@@ -40,6 +41,15 @@ export const Celebrate = ({
       round: Math.random() < 0.3,
     }))
   );
+  useEffect(() => {
+    sfx(
+      text === 'Decoded!'
+        ? 'solved'
+        : text === 'Level up!'
+          ? 'levelup'
+          : 'correct'
+    );
+  }, [text]);
   return (
     <div
       aria-hidden
