@@ -11,7 +11,7 @@ import { GlyphRow, GlyphTile, STONE_RATIO } from '../glyph';
 import { useFit } from '../stage';
 import { sfx } from '../sound';
 import { toast } from '../toast';
-import { DarkButton, GoldButton, Laurel, Ico, UiImg } from '../ui';
+import { DarkButton, GoldButton, Laurel, Ico, LoginNote, UiImg } from '../ui';
 
 type Cheer = { text: string; sub?: string | undefined };
 
@@ -388,11 +388,15 @@ const Round = ({
 // Cipher Run never ends: levels climb forever, the clock tightens, a miss only resets the combo.
 export const RunView = () => {
   const [data, setData] = useState<RunResponse | null>(null);
+  const [needLogin, setNeedLogin] = useState(false);
 
   const load = () =>
     fetch('/api/run')
-      .then((r) => r.json())
-      .then((d: RunResponse) => setData(d))
+      .then(async (r) => {
+        if (r.status === 401) setNeedLogin(true);
+        else if (!r.ok) throw new Error('bad status');
+        else setData(await r.json());
+      })
       .catch(() => toast('Could not load Cipher Run', 'error'));
 
   useEffect(() => {
@@ -422,6 +426,8 @@ export const RunView = () => {
       return null;
     }
   };
+
+  if (needLogin) return <LoginNote />;
 
   if (!data)
     return (

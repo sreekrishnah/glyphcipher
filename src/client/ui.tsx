@@ -308,6 +308,19 @@ export const DarkButton = ({
   </button>
 );
 
+// Shown where a feature needs a Reddit account and the viewer is logged out (the server answers 401).
+export const LoginNote = () => (
+  <div className="absolute inset-0 flex flex-col items-center justify-center gap-[8px] px-[34px] text-center">
+    <p className="title-cream text-[22px] leading-tight font-extrabold">
+      Log in to play
+    </p>
+    <p className="text-[14px] leading-snug font-semibold text-[#c8d6ff]">
+      Playing needs a Reddit account. Log in to Reddit, then come back to this
+      post. You can still browse the Atlas, Fastest times and Scribes from Home.
+    </p>
+  </div>
+);
+
 export const Banner = ({ children }: { children: ReactNode }) => (
   <div className="banner mx-[28px] rounded-[3px] px-[26px] py-[3px] text-center text-[26px] leading-tight font-extrabold">
     {children}

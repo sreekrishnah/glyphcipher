@@ -17,7 +17,15 @@ import { useFit } from '../stage';
 import { GlyphRow } from '../glyph';
 import type { ShareData } from '../share';
 import { sfx } from '../sound';
-import { DarkButton, fmtTime, GoldButton, Stat, Ico, UiImg } from '../ui';
+import {
+  DarkButton,
+  fmtTime,
+  GoldButton,
+  Ico,
+  LoginNote,
+  Stat,
+  UiImg,
+} from '../ui';
 import { ShareSheet } from './ShareSheet';
 
 const START: Meaning = {
@@ -226,13 +234,17 @@ export const DecodeView = ({
   // The clock starts when an unsolved puzzle is first opened; the server only reveals the puzzle after that.
   const { day, solved: wasSolved } = daily;
   const hidden = !wasSolved && daily.examples.length === 0;
+  const [needLogin, setNeedLogin] = useState(false);
   const startPuzzle = () =>
     fetch('/api/start', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ day }),
     })
-      .then(onReload)
+      .then((r) => {
+        if (r.status === 401) setNeedLogin(true);
+        else onReload();
+      })
       .catch(() => undefined);
   useEffect(() => {
     if (hidden) void startPuzzle();
@@ -301,6 +313,8 @@ export const DecodeView = ({
     if (daily.day !== 1 || exampleIndex !== 1) return [];
     return glyphs[0] && glyphs[0] === glyphs[1] ? [0, 1] : [];
   };
+
+  if (hidden && needLogin) return <LoginNote />;
 
   if (hidden)
     return (
